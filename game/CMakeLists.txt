@@ -2,12 +2,13 @@ cmake_minimum_required(VERSION 4.0)
 project(VirtualOn LANGUAGES CXX)
 set (CMAKE_CXX_STANDARD 20)
 
-set (GAME_SOURCES main.cpp)
+set (GAME_SOURCES main.cpp src/game.cpp)
 
 add_executable (VirtualOn ${GAME_SOURCES})
 
 target_include_directories (VirtualOn PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/inc
     ${CMAKE_SOURCE_DIR}/engine/core/math
     ${CMAKE_SOURCE_DIR}/engine/core/platform/inc
 )

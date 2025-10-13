@@ -4,7 +4,8 @@ set (CMAKE_CXX_STANDARD 20)
 
 SET (ENGINE_SOURCES
     core/platform/window.cpp
-    core/platform/input.cpp)
+    core/platform/input.cpp
+    gfx/texture_manager.cpp)
 
 SET (ENGINE_HEADERS
     core/math/math_commons.h
@@ -14,7 +15,8 @@ SET (ENGINE_HEADERS
     core/platform/inc/platform/window.h
     core/platform/inc/platform/input.h
     utils/timer.h
-    gfx/inc/gfx/texture.h)
+    gfx/inc/gfx/texture.h
+    gfx/inc/gfx/texture_manager.h)
 
 add_library (CVEngine STATIC
     ${ENGINE_SOURCES}

@@ -14,6 +14,10 @@ int main ()
     eng::core::platform::window window ("test window", 1280, 720);
 
     eng::core::platform::input_system input_system;
+    window.set_mouse_callback ([&] (int event, int x, int y, int flags)
+    {
+       input_system.on_mouse (event, x, y, flags);
+    });
 
     game_t game;
     game.init (window);

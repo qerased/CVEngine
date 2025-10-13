@@ -32,5 +32,19 @@ int window::poll_key (int delay_ms) const
     return cv::waitKeyEx (delay_ms);
 }
 
+void window::set_mouse_callback(mouse_callback callback)
+{
+    mouse_callback_ = std::move (callback);
+    cv::setMouseCallback (title_, &mouse_trigger, this);
+}
+
+void window::mouse_trigger (int event, int x, int y, int flags, void * userdata)
+{
+    auto self = static_cast<window*> (userdata);
+    if (self && self->mouse_callback_)
+        self->mouse_callback_ (event, x, y, flags);
+}
+
+
 
 }

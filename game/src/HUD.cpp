@@ -18,6 +18,8 @@ void HUD::draw (cv::Mat &frame, float fps, input_system & input)
     draw_key (frame, base + cv::Point(0, 40), "A", input.is_down (Key::A));
     draw_key (frame, base + cv::Point(40, 40), "S", input.is_down (Key::S));
     draw_key (frame, base + cv::Point(80, 40), "D", input.is_down (Key::D));
+
+    cv::drawMarker (frame, input.mouse_pos (), {255, 255, 255}, 12, 2, cv::LINE_AA);
 }
 
 void HUD::draw_key (cv::Mat &frame, cv::Point pos, const char * label, bool is_down)

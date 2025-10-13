@@ -2,8 +2,10 @@
 
 #include <opencv2/imgproc.hpp>
 
-void HUD::draw (cv::Mat &frame, float fps)
+void HUD::draw (cv::Mat &frame, float fps, input_system & input)
 {
+    using Key = eng::core::platform::Key;
+
     /// FPS
     char buf[64];
     std::snprintf(buf, sizeof(buf), "FPS: %.1f", fps);
@@ -12,16 +14,16 @@ void HUD::draw (cv::Mat &frame, float fps)
 
     /// KEYS
     cv::Point base (10, frame.rows - 100);
-    draw_key (frame, base + cv::Point(40, 0), "W");
-    draw_key (frame, base + cv::Point(0, 40), "A");
-    draw_key (frame, base + cv::Point(40, 40), "S");
-    draw_key (frame, base + cv::Point(80, 40), "D");
+    draw_key (frame, base + cv::Point(40, 0), "W", input.is_down (Key::W));
+    draw_key (frame, base + cv::Point(0, 40), "A", input.is_down (Key::A));
+    draw_key (frame, base + cv::Point(40, 40), "S", input.is_down (Key::S));
+    draw_key (frame, base + cv::Point(80, 40), "D", input.is_down (Key::D));
 }
 
-void HUD::draw_key (cv::Mat &frame, cv::Point pos, const char * label)
+void HUD::draw_key (cv::Mat &frame, cv::Point pos, const char * label, bool is_down)
 {
     cv::Rect r (pos.x, pos.y, 36, 36);
-    cv::Scalar bg = cv::Scalar(60, 60, 60);
+    cv::Scalar bg = is_down ? cv::Scalar(80, 180, 80) : cv::Scalar(60, 60, 60);
 
     cv::rectangle (frame, r, bg, cv::FILLED, cv::LINE_AA);
     cv::rectangle (frame, r, {180, 180, 180}, 1, cv::LINE_AA);

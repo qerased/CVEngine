@@ -27,5 +27,10 @@ void window::show (const cv::Mat & frame)
     cv::imshow (title_, frame);
 }
 
+int window::poll_key (int delay_ms) const
+{
+    return cv::waitKeyEx (delay_ms);
+}
+
 
 }

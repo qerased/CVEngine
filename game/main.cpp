@@ -13,6 +13,8 @@ int main ()
 
     eng::core::platform::window window ("test window", 1280, 720);
 
+    eng::core::platform::input_system input_system;
+
     game_t game;
     game.init (window);
 
@@ -21,12 +23,24 @@ int main ()
     cv::Mat frame {window.size (), CV_8UC3, cv::Scalar (0, 0, 0)};
     window.show (frame);
 
-    while (true)
+    bool running = true;
+    while (running)
     {
-        game.update (timer.dt ());
-        game.render (frame, timer.fps ());
-        window.show (frame);
-        cv::waitKey (1);
+        input_system.begin_frame ();
+
+        int code = window.poll_key (1);
+        if (code >= 0)
+            input_system.on_key (code);
+
+        if (input_system.is_pressed (eng::core::platform::Key::Esc))
+            running = false;
+
         timer.tick ();
+
+        game.update (timer.dt (), input_system);
+        game.render (frame, timer.fps (), input_system);
+
+        window.show (frame);
+        input_system.end_frame ();
     }
 }

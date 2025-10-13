@@ -17,6 +17,8 @@ namespace eng::core::platform
 
         void show (const cv::Mat & frame);
 
+        int poll_key (int delay_ms) const;
+
         cv::Size size () const;
     };
 }

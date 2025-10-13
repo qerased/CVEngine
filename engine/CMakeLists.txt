@@ -2,14 +2,17 @@ cmake_minimum_required (VERSION 4.0)
 project (CVEngine LANGUAGES CXX)
 set (CMAKE_CXX_STANDARD 20)
 
-SET (ENGINE_SOURCES core/platform/window.cpp)
+SET (ENGINE_SOURCES
+    core/platform/window.cpp
+    core/platform/input.cpp)
 
 SET (ENGINE_HEADERS
     core/math/math_commons.h
     core/math/vec2.h
     core/math/vec3.h
     core/math/vec4.h
-    core/platform/inc/platform/window.h)
+    core/platform/inc/platform/window.h
+    core/platform/inc/platform/input.h)
 
 add_library (CVEngine STATIC
     ${ENGINE_SOURCES}

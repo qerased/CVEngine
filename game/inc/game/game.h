@@ -11,7 +11,7 @@ class game_t
 
 public:
     void init   (window_t & window);
-    void render (cv::Mat & frame);
+    void render (cv::Mat & frame, float fps);
     void update (float dt);
 };
 

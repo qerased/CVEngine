@@ -12,7 +12,9 @@ SET (ENGINE_HEADERS
     core/math/vec3.h
     core/math/vec4.h
     core/platform/inc/platform/window.h
-    core/platform/inc/platform/input.h)
+    core/platform/inc/platform/input.h
+    utils/timer.h
+    gfx/inc/gfx/texture.h)
 
 add_library (CVEngine STATIC
     ${ENGINE_SOURCES}

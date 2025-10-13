@@ -2,18 +2,22 @@
 #define WINDOW_H
 
 #include <string>
+#include <opencv2/opencv.hpp>
 
 namespace eng::core::platform
 {
     class window
     {
         std::string title_;
-        unsigned int width_;
-        unsigned int height_;
+        cv::Size size_;
 
-        public:
+      public:
         window(const std::string& title, unsigned int width, unsigned int height);
         ~window();
+
+        void show (const cv::Mat & frame);
+
+        cv::Size size () const;
     };
 }
 

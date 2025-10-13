@@ -1,11 +1,11 @@
-cmake_minimum_required(VERSION 4.0)
-project(VirtualOn)
+cmake_minimum_required (VERSION 4.0)
+project (VirtualON_pr LANGUAGES CXX)
+set (CMAKE_CXX_STANDARD 20)
 
-set(CMAKE_CXX_STANDARD 20)
+add_compile_options (-Wall -Wextra -Wpedantic)
 
-find_package (OpenCV REQUIRED)
-include_directories (${OpenCV_INCLUDE_DIRS})
+add_subdirectory (engine)
+add_subdirectory (game)
 
-add_executable (VirtualOn main.cpp)
-
-target_link_libraries (VirtualOn ${OpenCV_LIBS})
+set (RESOURCES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/resources")
+add_definitions (-DRES_DIR="${RESOURCES_DIR}")

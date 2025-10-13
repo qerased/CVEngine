@@ -1,0 +1,25 @@
+cmake_minimum_required (VERSION 4.0)
+project (CVEngine LANGUAGES CXX)
+set (CMAKE_CXX_STANDARD 20)
+
+SET (ENGINE_SOURCES core/math/file.cpp)
+
+SET (ENGINE_HEADERS
+    core/math/math_commons.h
+    core/math/vec2.h
+    core/math/vec3.h
+    core/math/vec4.h)
+
+add_library (CVEngine STATIC
+    ${ENGINE_SOURCES}
+    ${ENGINE_HEADERS}
+)
+
+target_include_directories (CVEngine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+find_package (OpenCV REQUIRED)
+target_link_libraries (CVEngine PUBLIC ${OpenCV_LIBS})
+
+target_compile_options (CVEngine PRIVATE -Wall -Wextra -Wpedantic)
+
+source_group (TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${ENGINE_SOURCES} ${ENGINE_HEADERS})

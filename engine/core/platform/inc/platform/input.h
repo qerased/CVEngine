@@ -31,6 +31,10 @@ namespace eng::core::platform
 
         cv::Point mouse_pos_;
 
+        bool rmb_down_ {false};
+        cv::Point mouse_prev_pos_{};
+        cv::Point mouse_delta_{};
+
         static constexpr int KEY_HOLD_TIMEOUT_MS = 100;
     public:
         void begin_frame ();
@@ -41,7 +45,10 @@ namespace eng::core::platform
 
         bool is_down (Key key) const;
         bool is_pressed (Key key) const;
-        cv::Point mouse_pos () const { return mouse_pos_; };
+        cv::Point mouse_pos () const { return mouse_pos_; }
+
+        bool rmb_down () const { return rmb_down_; }
+        cv::Point mouse_delta () const { return mouse_delta_; }
     };
 }
 

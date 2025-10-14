@@ -8,6 +8,7 @@ namespace eng::core::platform
     {
         for (auto & kv : states_map_)
             kv.second.pressed = false;
+        mouse_delta_ = {0, 0};
     }
 
     void input_system::end_frame ()
@@ -39,10 +40,15 @@ namespace eng::core::platform
     }
 
 
-    void input_system::on_mouse(int /* event */, int x, int y, int /* flags */)
+    void input_system::on_mouse(int event, int x, int y, int /* flags */)
     {
-        mouse_pos_.x = x;
-        mouse_pos_.y = y;
+        cv::Point curr = {x, y};
+        if (rmb_down_) /// TODO: this is only works for rmb for now, do it smarter
+            mouse_delta_ += curr - mouse_pos_;
+        mouse_pos_ = curr;
+
+        if (event == cv::EVENT_RBUTTONDOWN) rmb_down_ = true;
+        if (event == cv::EVENT_RBUTTONUP)   rmb_down_ = false;
     }
 
     bool input_system::is_pressed (Key k) const

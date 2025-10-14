@@ -1,0 +1,30 @@
+#ifndef RENDERER_H
+#define RENDERER_H
+
+#include <opencv2/core.hpp>
+
+#include "camera.h"
+#include "quad.h"
+
+namespace eng::gfx
+{
+
+class renderer
+{
+    using mat4  = core::math::mat4;
+    using vec3  = core::math::vec3;
+
+public:
+    explicit renderer (const cv::Size & screen) : screen_ (screen) {}
+
+    void draw_quad (cv::Mat & frame, const camera & cam, const quad & q) const;
+private:
+    cv::Size screen_;
+
+    // world coord to screen coord
+    bool project_point (const mat4 & vp, const vec3 & p, cv::Point2f & out, float & z_cam) const;
+};
+
+}
+
+#endif // RENDERER_H

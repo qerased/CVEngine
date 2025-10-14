@@ -17,7 +17,8 @@ SET (ENGINE_HEADERS
     core/platform/inc/platform/input.h
     utils/timer.h
     gfx/inc/gfx/texture.h
-    gfx/inc/gfx/texture_manager.h)
+    gfx/inc/gfx/texture_manager.h
+    gfx/inc/gfx/quad.h)
 
 add_library (CVEngine STATIC
     ${ENGINE_SOURCES}

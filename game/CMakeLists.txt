@@ -19,6 +19,6 @@ target_include_directories (VirtualOn PRIVATE
 find_package (OpenCV REQUIRED)
 target_link_libraries (VirtualOn PRIVATE CVEngine ${OpenCV_LIBS})
 
-target_compile_definitions (VirtualOn PRIVATE RES_DIR="${CMAKE_SOURCE_DIR}/resources")
+target_compile_definitions (VirtualOn PRIVATE RES_DIR="${CMAKE_SOURCE_DIR}/resources/")
 
 source_group (TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${GAME_SOURCES})

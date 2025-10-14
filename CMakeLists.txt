@@ -8,4 +8,4 @@ add_subdirectory (engine)
 add_subdirectory (game)
 
 set (RESOURCES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/resources")
-add_definitions (-DRES_DIR="${RESOURCES_DIR}")
+add_definitions (-DRES_DIR="${RESOURCES_DIR}/")

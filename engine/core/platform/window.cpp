@@ -9,7 +9,7 @@ window::window (const std::string& title, unsigned int width, unsigned int heigh
     title_ (title),
     size_ (width, height)
 {
-    cv::namedWindow (title_, cv::WINDOW_AUTOSIZE);
+    cv::namedWindow (title_, cv::WINDOW_NORMAL | cv::WINDOW_GUI_NORMAL);
 }
 
 window::~window ()

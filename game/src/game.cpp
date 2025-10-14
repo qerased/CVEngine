@@ -49,6 +49,14 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
 
 void game_t::update (float dt, input_system & input)
 {
+    /// TODO: use dt here maybe
+    if (input.rmb_down ())
+    {
+        cv::Point d = input.mouse_delta ();
+        cam_yaw_   +=  d.x * mouse_sensitivity_;
+        cam_pitch_ += -d.y * mouse_sensitivity_;
+    }
+
     camera_.set_pose (cam_pos, cam_yaw_, cam_pitch_);
 }
 

@@ -32,6 +32,8 @@ class game_t
     eng::gfx::texture_manager texture_manager_;
     std::shared_ptr<texture> bricks_;
 
+    float mouse_sensitivity_{0.0025f};
+
     void draw_centered_sprite (cv::Mat & frame, const texture & texture, float scale = 1.);
 public:
     void init   (window_t & window);

@@ -37,15 +37,6 @@ namespace eng::core::math
             return x * other.x + y * other.y + z * other.z;
         }
 
-        vec3 cross (const vec3 &other) const
-        {
-            return vec3{
-            y * other.z - z * other.y,
-            z * other.x - x * other.z,
-            x * other.y - y * other.x
-            };
-        }
-
         float length () const
         {
             return std::sqrt (x * x + y * y + z * z);
@@ -57,6 +48,20 @@ namespace eng::core::math
             if (len < min_for_division)
                 return vec3{0, 0, 0};
             return *this / len;
+        }
+
+        static vec3 normalize (const vec3 &v)
+        {
+            return v.normalized ();
+        }
+
+        static vec3 cross (const vec3 &a, const vec3 &b)
+        {
+            return vec3{
+                a.y * b.z - a.z * b.y,
+                a.z * b.x - a.x * b.z,
+                a.x * b.y - a.y * b.x
+                };
         }
     };
 }

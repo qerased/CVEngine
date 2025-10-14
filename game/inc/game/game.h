@@ -1,10 +1,13 @@
 #ifndef GAME_H
 #define GAME_H
 
-#include "platform/window.h"
-#include "platform/input.h"
 #include "game/HUD.h"
 
+#include "platform/window.h"
+#include "platform/input.h"
+
+#include "gfx/camera.h"
+#include "gfx/renderer.h"
 #include "gfx/texture_manager.h"
 
 class game_t
@@ -12,9 +15,19 @@ class game_t
     using window_t = eng::core::platform::window;
     using input_system = eng::core::platform::input_system;
     using texture = eng::gfx::texture;
+    using camera = eng::gfx::camera;
+    using renderer = eng::gfx::renderer;
+    using quad = eng::gfx::quad;
 
     cv::Size screen_ {1280, 720};
     HUD hud_;
+
+    camera camera_;
+    float cam_yaw_{0}, cam_pitch_{0};
+    eng::core::math::vec3 cam_pos {0.f, 0.5f, 2.2f};
+
+    std::unique_ptr<renderer> renderer_ {nullptr};
+    quad quad_;
 
     eng::gfx::texture_manager texture_manager_;
     std::shared_ptr<texture> bricks_;

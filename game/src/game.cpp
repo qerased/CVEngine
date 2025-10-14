@@ -20,7 +20,7 @@ void game_t::init (window_t & window)
     quad_.model = model;
 
     float aspect = static_cast<float> (screen_.width) / screen_.height;
-    camera_.set_perspective (60.f, aspect, 0.05f, 50.f);
+    camera_.set_perspective (60.f, aspect, 0.1f, 50.f);
 
     cam_pos    = eng::core::math::vec3 (0.f, 0.8f, 2.2f);
     cam_yaw_   = -M_PI * 0.5f;
@@ -56,6 +56,21 @@ void game_t::update (float dt, input_system & input)
         cam_yaw_   +=  d.x * mouse_sensitivity_;
         cam_pitch_ += -d.y * mouse_sensitivity_;
     }
+
+    float cy = std::cos (cam_yaw_), sy = std::sin (cam_yaw_);
+    eng::core::math::vec3 forward {cy, 0.f, sy};
+    eng::core::math::vec3 right {-sy, 0.f, cy};
+
+    eng::core::math::vec3 v{0.f, 0.f, 0.f};
+    if (input.is_down (eng::core::platform::Key::W)) v += forward;
+    if (input.is_down (eng::core::platform::Key::S)) v -= forward;
+    if (input.is_down (eng::core::platform::Key::A)) v -= right;
+    if (input.is_down (eng::core::platform::Key::D)) v += right;
+
+    float len = v.length ();
+    if (len > min_for_division) v = v * (1.f / len);
+
+    cam_pos += v * move_speed_ * dt;
 
     camera_.set_pose (cam_pos, cam_yaw_, cam_pitch_);
 }

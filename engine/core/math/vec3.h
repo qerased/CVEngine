@@ -37,6 +37,22 @@ namespace eng::core::math
             return x * other.x + y * other.y + z * other.z;
         }
 
+        vec3 &operator+= (const vec3 &other)
+        {
+            x += other.x;
+            y += other.y;
+            z += other.z;
+            return *this;
+        }
+
+        vec3 &operator-= (const vec3 &other)
+        {
+            x -= other.x;
+            y -= other.y;
+            z -= other.z;
+            return *this;
+        }
+
         float length () const
         {
             return std::sqrt (x * x + y * y + z * z);

@@ -10,7 +10,7 @@ bool renderer::project_point (const mat4 &vp, const vec3 &p, cv::Point2f &out, f
     float w;
     vec3 clip = vp.transform_point (p, w);
 
-    if (std::fabs (w) < 1e-6)
+    if (w <= min_for_division)
         return false;
 
     float x = clip.x / w;

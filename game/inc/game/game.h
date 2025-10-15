@@ -33,7 +33,7 @@ class game_t
     std::shared_ptr<texture> bricks_;
 
     float mouse_sensitivity_{0.0025f};
-    float move_speed_{2.5f * 1e4};
+    float move_speed_{2.5f};
 
     void draw_centered_sprite (cv::Mat & frame, const texture & texture, float scale = 1.);
 public:

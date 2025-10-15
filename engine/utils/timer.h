@@ -30,7 +30,7 @@ namespace eng::utils
         void tick ()
         {
             auto elapsed = clock::now () - last_;
-            dt_ = std::chrono::duration_cast<std::chrono::seconds> (elapsed).count ();
+            dt_ = std::chrono::duration_cast<std::chrono::duration<float>> (elapsed).count ();
             if (dt_ <= min_for_division) dt_ = 1e-6;
             double t = 1.0f / dt_;
 

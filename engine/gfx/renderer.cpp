@@ -33,6 +33,41 @@ bool renderer::project_point (const mat4 &vp, const vec3 &p, cv::Point2f &out, f
     return true;
 }
 
+void renderer::prepare_source(const quad &q, cv::Mat &out_bgr, cv::Mat &out_mask) const
+{
+    texture * src_texture = nullptr;
+    if (q.material_ && q.material_->texture_ && q.material_->texture_->valid ())
+        src_texture = q.material_->texture_.get ();
+    else if (q.texture_ && q.texture_->valid ())
+        src_texture = q.texture_.get ();
+    else
+    {
+        out_bgr.release ();
+        out_mask.release ();
+        return;
+    }
+
+    if (src_texture->has_alpha ())
+    {
+        std::vector <cv::Mat> channel;
+        cv::split (src_texture->mat (), channel);
+        cv::merge (std::vector<cv::Mat> {channel[0], channel[1], channel[2]}, out_bgr);
+        out_mask = channel[3].clone ();
+    }
+    else
+    {
+        out_bgr = q.texture_->mat ();
+        out_mask = cv::Mat (src_texture->width (), src_texture->height (), CV_8UC1, cv::Scalar (255, 255, 255)).clone ();
+    }
+
+    if (q.material_ && q.material_->mode == texture_mode::tiling)
+    {
+        out_bgr  = make_tiled (out_bgr, q.material_->reps_x, q.material_->reps_y);
+        out_mask = make_tiled (out_mask, q.material_->reps_x, q.material_->reps_y);
+    }
+}
+
+
 void renderer::draw_quads(cv::Mat &frame, const camera &cam, const std::vector<quad> &quads) const
 {
     for (const quad & q : quads)
@@ -53,24 +88,7 @@ void renderer::draw_quad (cv::Mat &frame, const camera &cam, const quad &q) cons
     cv::Mat src_mask {};
     cv::Mat src_texture_bgr{};
 
-    if (src_texture->has_alpha ())
-    {
-        std::vector <cv::Mat> channel;
-        cv::split (src_texture->mat (), channel);
-        cv::merge (std::vector<cv::Mat> {channel[0], channel[1], channel[2]}, src_texture_bgr);
-        src_mask = channel[3].clone ();
-    }
-    else
-    {
-        src_texture_bgr = q.texture_->mat ();
-        src_mask = cv::Mat (src_texture->width (), src_texture->height (), CV_8UC1, cv::Scalar (255, 255, 255)).clone ();
-    }
-
-    if (q.material_ && q.material_->mode == texture_mode::tiling)
-    {
-        src_texture_bgr = make_tiled (src_texture_bgr, q.material_->reps_x, q.material_->reps_y);
-        src_mask        = make_tiled (src_mask, q.material_->reps_x, q.material_->reps_y);
-    }
+    prepare_source (q, src_texture_bgr, src_mask);
 
     mat4 vp = mat4::mul (cam.projection (), cam.view ());
     std::array<cv::Point2f, 4> dst{};

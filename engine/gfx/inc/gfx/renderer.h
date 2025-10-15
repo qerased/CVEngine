@@ -24,6 +24,8 @@ private:
 
     // world coord to screen coord
     bool project_point (const mat4 & vp, const vec3 & p, cv::Point2f & out, float & z_cam) const;
+
+    void prepare_source (const quad & q, cv::Mat & out_bgr, cv::Mat & out_mask) const;
 };
 
 }

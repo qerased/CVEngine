@@ -33,6 +33,13 @@ bool renderer::project_point (const mat4 &vp, const vec3 &p, cv::Point2f &out, f
     return true;
 }
 
+void renderer::draw_quads(cv::Mat &frame, const camera &cam, const std::vector<quad> &quads) const
+{
+    for (const quad & q : quads)
+        draw_quad (frame, cam, q);
+}
+
+
 /// TODO: tiling is very very slow it is necessary to fix it before any usage
 void renderer::draw_quad (cv::Mat &frame, const camera &cam, const quad &q) const
 {

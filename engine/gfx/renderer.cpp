@@ -5,6 +5,15 @@
 namespace eng::gfx
 {
 
+static cv::Mat make_tiled (const cv::Mat & base, int repsx, int repsy)
+{
+    int rx = std::max (1, repsx);
+    int ry = std::max (1, repsy);
+    cv::Mat tiled;
+    cv::repeat (base, rx, ry, tiled);
+    return tiled;
+}
+
 bool renderer::project_point (const mat4 &vp, const vec3 &p, cv::Point2f &out, float &z_cam) const
 {
     float w;
@@ -26,8 +35,34 @@ bool renderer::project_point (const mat4 &vp, const vec3 &p, cv::Point2f &out, f
 
 void renderer::draw_quad (cv::Mat &frame, const camera &cam, const quad &q) const
 {
-    if (!q.texture_ || !q.texture_->valid ())
-        return;
+    texture * src_texture = nullptr;
+    if (q.material_ && q.material_->texture_ && q.material_->texture_->valid ())
+        src_texture = q.material_->texture_.get ();
+    else if (q.texture_ && q.texture_->valid ())
+        src_texture = q.texture_.get ();
+    else return;
+
+    cv::Mat src_mask {};
+    cv::Mat src_texture_bgr{};
+
+    if (src_texture->has_alpha ())
+    {
+        std::vector <cv::Mat> channel;
+        cv::split (src_texture->mat (), channel);
+        cv::merge (std::vector<cv::Mat> {channel[0], channel[1], channel[2]}, src_texture_bgr);
+        src_mask = channel[3].clone ();
+    }
+    else
+    {
+        src_texture_bgr = q.texture_->mat ();
+        src_mask = cv::Mat (src_texture->width (), src_texture->height (), CV_8UC1, cv::Scalar (255, 255, 255)).clone ();
+    }
+
+    if (q.material_ && q.material_->mode == texture_mode::tiling)
+    {
+        src_texture_bgr = make_tiled (src_texture_bgr, q.material_->reps_x, q.material_->reps_y);
+        src_mask        = make_tiled (src_mask, q.material_->reps_x, q.material_->reps_y);
+    }
 
     mat4 vp = mat4::mul (cam.projection (), cam.view ());
     std::array<cv::Point2f, 4> dst{};
@@ -41,7 +76,7 @@ void renderer::draw_quad (cv::Mat &frame, const camera &cam, const quad &q) cons
             return;
     }
 
-    cv::Size texture_size_ {q.texture_->width (), q.texture_->height ()};
+    cv::Size texture_size_ {src_texture_bgr.cols, src_texture_bgr.rows};
     std::vector <cv::Point2f> src =
         {
             {0.f, 0.f},
@@ -51,27 +86,12 @@ void renderer::draw_quad (cv::Mat &frame, const camera &cam, const quad &q) cons
         };
     cv::Mat ptr = cv::getPerspectiveTransform (src, std::vector<cv::Point2f> (dst.begin (), dst.end ()));
 
-    cv::Mat layer (frame.size (), frame.type (), cv::Scalar (0, 0, 0));
-    cv::Mat mask (texture_size_, CV_8UC1, cv::Scalar (255, 255, 255));
-    cv::Mat texture_bgr{};
-
-    if (q.texture_->has_alpha ())
-    {
-        std::vector <cv::Mat> channel;
-        cv::split (q.texture_->mat (), channel);
-        cv::merge (std::vector<cv::Mat> {channel[0], channel[1], channel[2]}, texture_bgr);
-        mask = channel[3].clone ();
-    }
-    else
-        texture_bgr = q.texture_->mat ();
-
-
     cv::Mat warped, warped_mask;
-    cv::warpPerspective ((texture_bgr.empty () ? q.texture_->mat () : texture_bgr),
+    cv::warpPerspective ((src_texture_bgr.empty () ? q.texture_->mat () : src_texture_bgr),
                          warped, ptr, frame.size (), cv::INTER_LINEAR,
                          cv::BORDER_CONSTANT);
 
-    cv::warpPerspective (mask, warped_mask, ptr, frame.size (), cv::INTER_NEAREST);
+    cv::warpPerspective (src_mask, warped_mask, ptr, frame.size (), cv::INTER_NEAREST);
 
     warped.copyTo (frame, warped_mask);
 }

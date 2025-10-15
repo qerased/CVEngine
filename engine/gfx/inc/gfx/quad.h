@@ -3,6 +3,7 @@
 
 #include <memory>
 
+#include "material.h"
 #include "core/math/mat4.h"
 #include "texture.h"
 #include "core/math/vec3.h"
@@ -14,6 +15,7 @@ namespace eng::gfx
         core::math::vec3 local[4]; // TL TR BR BL
         core::math::mat4 model {core::math::mat4::identity()};
         std::shared_ptr<texture> texture_;
+        material * material_ {nullptr};
 
         static quad make (float width, float height, std::shared_ptr<texture> texture)
         {

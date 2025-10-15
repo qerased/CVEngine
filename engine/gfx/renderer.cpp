@@ -68,10 +68,10 @@ void renderer::prepare_source(const quad &q, cv::Mat &out_bgr, cv::Mat &out_mask
 }
 
 
-void renderer::draw_quads(cv::Mat &frame, const camera &cam, const std::vector<quad> &quads) const
+void renderer::draw_quads(cv::Mat &frame, const camera &cam, const std::vector<const quad *> &quads) const
 {
-    for (const quad & q : quads)
-        draw_quad (frame, cam, q);
+    for (const quad * q : quads)
+        draw_quad (frame, cam, *q);
 }
 
 

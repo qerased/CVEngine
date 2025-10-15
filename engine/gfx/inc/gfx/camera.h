@@ -9,8 +9,8 @@ namespace eng::gfx
 
 class camera
 {
-    using mat4 = eng::core::math::mat4;
-    using vec3 = eng::core::math::vec3;
+    using mat4 = core::math::mat4;
+    using vec3 = core::math::vec3;
 
     mat4 view_ {mat4::identity ()};
     mat4 projection_ {mat4::identity ()};
@@ -38,13 +38,18 @@ public:
         if (pitch_ < -lim)
             pitch_ = -lim;
 
-        vec3 fwd{
+        auto fwd = forward ();
+
+        view_ = mat4::look_at (pos_, pos_ + fwd, vec3{0, 1, 0});
+    }
+
+    const vec3 forward () const
+    {
+        return vec3 {
             std::cos (pitch_) * std::cos (yaw_),
             std::sin (pitch_),
             std::cos (pitch_) * std::sin (yaw_)
         };
-
-        view_ = mat4::look_at (pos_, pos_ + fwd, vec3{0, 1, 0});
     }
 
     const mat4 & view () const { return view_; }

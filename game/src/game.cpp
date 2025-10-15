@@ -45,6 +45,7 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
         renderer_->draw_quad (frame, camera_, quad_);
 
     hud_.draw (frame, fps, input);
+    hud_.draw_axes_gizmo (frame, screen_, camera_);
 }
 
 void game_t::update (float dt, input_system & input)

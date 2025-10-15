@@ -49,10 +49,11 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
         draw_centered_sprite (frame, *bricks_, 0.3);
     */
 
-    if (renderer_)
-    {
-        renderer_->draw_quad (frame, camera_, quad_);
-        renderer_->draw_quad (frame, camera_, floor_);
+    if (renderer_) {
+        std::vector<const quad *> quads;
+        quads.push_back (&floor_);
+        quads.push_back (&quad_);
+        renderer_->draw_quads (frame, camera_, quads);
     }
 
     hud_.draw (frame, fps, input);

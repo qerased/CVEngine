@@ -28,9 +28,12 @@ class game_t
 
     std::unique_ptr<renderer> renderer_ {nullptr};
     quad quad_;
+    quad floor_;
 
     eng::gfx::texture_manager texture_manager_;
     std::shared_ptr<texture> bricks_;
+    std::shared_ptr<texture> planks_;
+    eng::gfx::material mat_bricks_, mat_planks_;
 
     float mouse_sensitivity_{0.0025f};
     float move_speed_{2.5f};

@@ -44,10 +44,18 @@ namespace eng::core::math
             mat4 ret = identity ();
             float c = cosf (ang);
             float s = sinf (ang);
-            ret.m[0]  =  c;
-            ret.m[2]  =  s;
-            ret.m[8]  = -s;
-            ret.m[10] =  c;
+            ret.m[0]  =  c; ret.m[2]  =  s;
+            ret.m[8]  = -s; ret.m[10] =  c;
+            return ret;
+        }
+
+        static mat4 rotateX (float ang)
+        {
+            mat4 ret = identity ();
+            float c = cosf (ang);
+            float s = sinf (ang);
+            ret.m[5]  =  c; ret.m[6]  = s;
+            ret.m[9]  = -s; ret.m[10] = c;
             return ret;
         }
 

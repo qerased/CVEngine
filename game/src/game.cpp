@@ -8,16 +8,24 @@ void game_t::init (window_t & window)
 {
     screen_ = window.size ();
 
-    std::string path = std::string(RES_DIR) + "Bricks.jpg";
-    bricks_ = texture_manager_.load (path);
+    bricks_ = texture_manager_.load (std::string(RES_DIR) + "Bricks.jpg");
+    planks_ = texture_manager_.load (std::string(RES_DIR) + "Planks.jpg");
+
+    mat_bricks_ = eng::gfx::material::single (bricks_);
+    mat_planks_ = eng::gfx::material::tiled  (planks_, 2, 2);
 
     quad_ = quad::make (1.5f, 1.5f, bricks_);
-
-    eng::core::math::mat4 model = eng::core::math::mat4::mul (
+    quad_.material_ = &mat_bricks_;
+    quad_.model = eng::core::math::mat4::mul (
         eng::core::math::mat4::translate (eng::core::math::vec3{0.f, 0.8f, 0.f}),
         eng::core::math::mat4::rotateY (12.f)
     );
-    quad_.model = model;
+
+    floor_ = quad::make (12.f, 12.f, planks_);
+    floor_.material_ = &mat_planks_;
+    floor_.model = eng::core::math::mat4::mul (
+        eng::core::math::mat4::translate (eng::core::math::vec3{0.f, -3.f, 0.f}),
+        eng::core::math::mat4::rotateX (-M_PI / 2.f));
 
     float aspect = static_cast<float> (screen_.width) / screen_.height;
     camera_.set_perspective (60.f, aspect, 0.1f, 50.f);
@@ -42,7 +50,10 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
     */
 
     if (renderer_)
+    {
         renderer_->draw_quad (frame, camera_, quad_);
+        renderer_->draw_quad (frame, camera_, floor_);
+    }
 
     hud_.draw (frame, fps, input);
     hud_.draw_axes_gizmo (frame, screen_, camera_);

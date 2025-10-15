@@ -33,6 +33,7 @@ bool renderer::project_point (const mat4 &vp, const vec3 &p, cv::Point2f &out, f
     return true;
 }
 
+/// TODO: tiling is very very slow it is necessary to fix it before any usage
 void renderer::draw_quad (cv::Mat &frame, const camera &cam, const quad &q) const
 {
     texture * src_texture = nullptr;

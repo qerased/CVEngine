@@ -6,7 +6,8 @@ SET (ENGINE_SOURCES
     core/platform/window.cpp
     core/platform/input.cpp
     gfx/texture_manager.cpp
-    gfx/renderer.cpp)
+    gfx/renderer.cpp
+    gfx/cube.cpp)
 
 SET (ENGINE_HEADERS
     core/math/math_commons.h

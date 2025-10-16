@@ -39,6 +39,16 @@ namespace eng::core::math
             return ret;
         }
 
+        static mat4 rotateX (float ang)
+        {
+            mat4 ret = identity ();
+            float c = cosf (ang);
+            float s = sinf (ang);
+            ret.m[5]  =  c; ret.m[6]  = s;
+            ret.m[9]  = -s; ret.m[10] = c;
+            return ret;
+        }
+
         static mat4 rotateY (float ang)
         {
             mat4 ret = identity ();
@@ -49,13 +59,13 @@ namespace eng::core::math
             return ret;
         }
 
-        static mat4 rotateX (float ang)
+        static mat4 rotateZ (float ang)
         {
             mat4 ret = identity ();
             float c = cosf (ang);
             float s = sinf (ang);
-            ret.m[5]  =  c; ret.m[6]  = s;
-            ret.m[9]  = -s; ret.m[10] = c;
+            ret.m[0] = c; ret.m[1]  = s;
+            ret.m[4] = -s; ret.m[5] = c;
             return ret;
         }
 

@@ -43,5 +43,17 @@ cube cube::make (float size, material * material_all, material * per_face[6])
     return c;
 }
 
+void cube::set_world (const mat4 world)
+{
+    for (int i = 0; i < 6; i++)
+        faces_[i].model = mat4::mul (world, local_models_[i]);
+}
+
+void cube::gather (std::vector<const quad*> & out) const
+{
+    for (int i = 0; i < 6; i++)
+        out.push_back (&faces_[i]);
+}
+
 
 }

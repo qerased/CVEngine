@@ -13,6 +13,9 @@ struct cube
     enum face {Front = 0, Back, Left, Right, Top, Bottom};
     static cube make (float size, material * material_all = nullptr, material * per_face[6] = nullptr);
 
+    void set_world (const mat4 world);
+    void gather (std::vector<const quad*> & out) const;
+
     const quad & get_face (face f) const { return faces_[static_cast<int> (f)]; }
           quad & get_face (face f)       { return faces_[static_cast<int> (f)]; }
 

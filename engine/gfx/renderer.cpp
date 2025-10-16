@@ -10,7 +10,7 @@ static cv::Mat make_tiled (const cv::Mat & base, int repsx, int repsy)
     int rx = std::max (1, repsx);
     int ry = std::max (1, repsy);
     cv::Mat tiled;
-    cv::repeat (base, rx, ry, tiled);
+    cv::repeat (base, ry, rx, tiled);
     return tiled;
 }
 

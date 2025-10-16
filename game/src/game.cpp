@@ -27,6 +27,12 @@ void game_t::init (window_t & window)
         eng::core::math::mat4::translate (eng::core::math::vec3{0.f, -3.f, 0.f}),
         eng::core::math::mat4::rotateX (-M_PI / 2.f));
 
+
+    cube_ = cube::make (1.f, &mat_planks_, nullptr);
+    cube_.set_world (eng::core::math::mat4::mul (
+        eng::core::math::mat4::translate (eng::core::math::vec3{0.f, 0.f, 0.f}),
+        eng::core::math::mat4::rotateX (0.)));
+
     float aspect = static_cast<float> (screen_.width) / screen_.height;
     camera_.set_perspective (60.f, aspect, 0.1f, 50.f);
 
@@ -51,8 +57,9 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
 
     if (renderer_) {
         std::vector<const quad *> quads;
-        quads.push_back (&floor_);
-        quads.push_back (&quad_);
+        // quads.push_back (&floor_);
+        // quads.push_back (&quad_);
+        cube_.gather (quads);
         renderer_->draw_quads (frame, camera_, quads);
     }
 
@@ -85,6 +92,11 @@ void game_t::update (float dt, input_system & input)
     cam_pos += v * move_speed_ * dt;
 
     camera_.set_pose (cam_pos, cam_yaw_, cam_pitch_);
+
+    cube_angle_ += dt * 0.8f;
+    cube_.set_world (eng::core::math::mat4::mul (
+        eng::core::math::mat4::translate (eng::core::math::vec3{0.f, 0.f, 0.f}),
+        eng::core::math::mat4::rotateX (cube_angle_)));
 }
 
 

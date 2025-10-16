@@ -7,6 +7,7 @@
 #include "platform/input.h"
 
 #include "gfx/camera.h"
+#include "gfx/cube.h"
 #include "gfx/renderer.h"
 #include "gfx/texture_manager.h"
 
@@ -18,6 +19,7 @@ class game_t
     using camera = eng::gfx::camera;
     using renderer = eng::gfx::renderer;
     using quad = eng::gfx::quad;
+    using cube = eng::gfx::cube;
 
     cv::Size screen_ {1280, 720};
     HUD hud_;
@@ -29,6 +31,7 @@ class game_t
     std::unique_ptr<renderer> renderer_ {nullptr};
     quad quad_;
     quad floor_;
+    cube cube_; float cube_angle_ {};
 
     eng::gfx::texture_manager texture_manager_;
     std::shared_ptr<texture> bricks_;

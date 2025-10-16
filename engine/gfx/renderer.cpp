@@ -33,6 +33,7 @@ bool renderer::project_point (const mat4 &vp, const vec3 &p, cv::Point2f &out, f
     return true;
 }
 
+/// TODO: tiling is very very slow it is necessary to fix it before any usage
 void renderer::prepare_source(const quad &q, cv::Mat &out_bgr, cv::Mat &out_mask) const
 {
     texture * src_texture = nullptr;
@@ -67,59 +68,116 @@ void renderer::prepare_source(const quad &q, cv::Mat &out_bgr, cv::Mat &out_mask
     }
 }
 
+core::math::vec3 renderer::to_camera (const mat4& vm, const vec3& p) const
+{
+    float w;
+    vec3 cam = vm.transform_point (p, w);
+    if (std::fabs(w) > min_for_division)
+        cam = cam * (1. / w);
+    return cam;
+}
+
+// (TL,TR,BR,BL)
+float renderer::face_normal_z_cam (const vec3& p0, const vec3& p1, const vec3& p2) const
+{
+    vec3 e1 { p1.x - p0.x, p1.y - p0.y, p1.z - p0.z };
+    vec3 e2 { p2.x - p0.x, p2.y - p0.y, p2.z - p0.z };
+    vec3 n {
+        e1.y * e2.z - e1.z * e2.y,
+        e1.z * e2.x - e1.x * e2.z,
+        e1.x * e2.y - e1.y * e2.x
+    };
+    return n.z;
+}
 
 void renderer::draw_quads(cv::Mat &frame, const camera &cam, const std::vector<const quad *> &quads) const
 {
-    for (const quad * q : quads)
-        draw_quad (frame, cam, *q);
-}
+    if (quads.empty ()) return;
 
+    const mat4 view = cam.view ();
+    const mat4 proj = cam.projection ();
+    const mat4 vp   = mat4::mul (proj, view);
 
-/// TODO: tiling is very very slow it is necessary to fix it before any usage
-void renderer::draw_quad (cv::Mat &frame, const camera &cam, const quad &q) const
-{
-    texture * src_texture = nullptr;
-    if (q.material_ && q.material_->texture_ && q.material_->texture_->valid ())
-        src_texture = q.material_->texture_.get ();
-    else if (q.texture_ && q.texture_->valid ())
-        src_texture = q.texture_.get ();
-    else return;
-
-    cv::Mat src_mask {};
-    cv::Mat src_texture_bgr{};
-
-    prepare_source (q, src_texture_bgr, src_mask);
-
-    mat4 vp = mat4::mul (cam.projection (), cam.view ());
-    std::array<cv::Point2f, 4> dst{};
-    float z[4]{};
-
-    for (int i = 0; i < 4; i++)
+    struct render_item
     {
-        float w;
-        vec3 world = q.model.transform_point (q.local[i], w);
-        if (!project_point (vp, world, dst[i], z[i]))
-            return;
+        std::array <cv::Point2f, 4> dst;
+        cv::Mat src_bgr, src_mask;
+        float zavg;
+    };
+
+    std::vector <render_item> items;
+    items.reserve (quads.size ());
+
+    for (const quad *q : quads)
+    {
+        if (!q) continue;
+
+        cv::Mat src_bgr, src_mask;
+        prepare_source (*q, src_bgr, src_mask);
+        if (src_bgr.empty () || src_mask.empty ()) continue;
+
+        mat4 vm = mat4::mul (view, q->model);
+        vec3 p0c = to_camera (vm, q->local[0]);
+        vec3 p1c = to_camera (vm, q->local[1]);
+        vec3 p2c = to_camera (vm, q->local[2]);
+        float nz = face_normal_z_cam (p0c, p1c, p2c);
+        if (nz >= 0.f) continue;
+
+        std::array <cv::Point2f, 4> dst{};
+        std::array <float, 4> z{};
+        float zsum_cam = 0.f; float t{};
+        bool ok = true;
+
+        for (int i = 0; i < 4; i++)
+        {
+            vec3 pc = to_camera (vm, q->local[i]);
+            zsum_cam += pc.z;
+            if (!project_point (vp, q->model.transform_point (q->local[i], t), dst[i], z[i]))
+            {
+                ok = false;
+                break;
+            }
+        }
+
+        if (!ok) continue;
+        render_item item;
+        item.dst = dst;
+        item.src_bgr = std::move (src_bgr);
+        item.src_mask = std::move (src_mask);
+        item.zavg = zsum_cam / 4.f;
+        items.emplace_back (std::move (item));
     }
 
-    cv::Size texture_size_ {src_texture_bgr.cols, src_texture_bgr.rows};
-    std::vector <cv::Point2f> src =
+    std::sort (items.begin (), items.end (), [] (const render_item & a, const render_item & b)
+    {
+        return a.zavg < b.zavg;
+    });
+
+    for (auto it : items)
+    {
+        cv::Size texture_size_ {it.src_bgr.cols, it.src_bgr.rows};
+        std::vector <cv::Point2f> src =
         {
             {0.f, 0.f},
             {static_cast<float> (texture_size_.width), 0.f},
             {static_cast<float> (texture_size_.width), static_cast<float> (texture_size_.height)},
             {0.f, static_cast<float> (texture_size_.height)}
         };
-    cv::Mat ptr = cv::getPerspectiveTransform (src, std::vector<cv::Point2f> (dst.begin (), dst.end ()));
+        cv::Mat ptr = cv::getPerspectiveTransform (src, std::vector<cv::Point2f> (it.dst.begin (), it.dst.end ()));
 
-    cv::Mat warped, warped_mask;
-    cv::warpPerspective ((src_texture_bgr.empty () ? q.texture_->mat () : src_texture_bgr),
-                         warped, ptr, frame.size (), cv::INTER_LINEAR,
-                         cv::BORDER_CONSTANT);
+        cv::Mat warped, warped_mask;
+        cv::warpPerspective (it.src_bgr, warped, ptr, frame.size (), cv::INTER_LINEAR, cv::BORDER_CONSTANT);
+        cv::warpPerspective (it.src_mask, warped_mask, ptr, frame.size (), cv::INTER_NEAREST);
 
-    cv::warpPerspective (src_mask, warped_mask, ptr, frame.size (), cv::INTER_NEAREST);
+        warped.copyTo (frame, warped_mask);
+    }
+}
 
-    warped.copyTo (frame, warped_mask);
+
+void renderer::draw_quad (cv::Mat & frame, const camera & cam, const quad & q) const
+{
+    std::vector<const quad *> quads {&q};
+    draw_quads (frame, cam, quads);
 }
 
 

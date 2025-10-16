@@ -22,6 +22,9 @@ public:
 private:
     cv::Size screen_;
 
+    vec3 to_camera (const mat4 & vm, const vec3 & p) const;
+    float face_normal_z_cam (const vec3 &p0, const vec3 &p1, const vec3 &p2) const;
+
     // world coord to screen coord
     bool project_point (const mat4 & vp, const vec3 & p, cv::Point2f & out, float & z_cam) const;
 

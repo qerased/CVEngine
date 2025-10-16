@@ -57,7 +57,7 @@ void renderer::prepare_source(const quad &q, cv::Mat &out_bgr, cv::Mat &out_mask
     }
     else
     {
-        out_bgr = q.texture_->mat ();
+        out_bgr = src_texture->mat ();
         out_mask = cv::Mat (src_texture->width (), src_texture->height (), CV_8UC1, cv::Scalar (255, 255, 255)).clone ();
     }
 

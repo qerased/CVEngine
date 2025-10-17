@@ -36,7 +36,7 @@ class game_t
     cube cube_; float cube_angle_ {};
     std::vector <billboard> enemies_ {};
 
-    eng::gfx::texture_manager texture_manager_;
+    std::shared_ptr<eng::gfx::texture_manager> texture_manager_;
     std::shared_ptr<texture> bricks_;
     std::shared_ptr<texture> planks_;
     std::shared_ptr<texture> base_enemy_;

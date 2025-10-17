@@ -10,17 +10,19 @@ void game_t::init (window_t & window)
 
     setup_camera ();
 
+    texture_manager_ = std::make_shared<eng::gfx::texture_manager> ();
     load_textures ();
     init_quads ();
 
+    hud_.init_hud (texture_manager_);
     renderer_ = std::make_unique<renderer> (screen_);
 }
 
 void game_t::load_textures ()
 {
-    bricks_ = texture_manager_.load (std::string (RES_DIR) + "Bricks.jpg");
-    planks_ = texture_manager_.load (std::string (RES_DIR) + "Planks.jpg");
-    base_enemy_ = texture_manager_.load (std::string (RES_DIR) + "base_enemy.png");
+    bricks_ = texture_manager_->load (std::string (RES_DIR) + "Bricks.jpg");
+    planks_ = texture_manager_->load (std::string (RES_DIR) + "Planks.jpg");
+    base_enemy_ = texture_manager_->load (std::string (RES_DIR) + "base_enemy.png");
 
     mat_bricks_ = eng::gfx::material::single (bricks_);
     mat_planks_ = eng::gfx::material::tiled  (planks_, 2, 2);

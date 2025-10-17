@@ -17,8 +17,11 @@ class renderer
 public:
     explicit renderer (const cv::Size & screen) : screen_ (screen) {}
 
-    void draw_quad (cv::Mat & frame, const camera & cam, const quad & q) const;
-    void draw_quads (cv::Mat & frame, const camera & cam, const std::vector<const quad*> & quads) const;
+    const quad * draw_quad (cv::Mat & frame, const camera & cam,
+                            const quad & q, cv::Point mouse_pos) const;
+    const quad * draw_quads (cv::Mat & frame, const camera & cam,
+                             const std::vector<const quad*> & quads,
+                             cv::Point mouse_pos) const;
 private:
     cv::Size screen_;
 

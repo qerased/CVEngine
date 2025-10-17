@@ -90,9 +90,10 @@ float renderer::face_normal_z_cam (const vec3& p0, const vec3& p1, const vec3& p
     return n.z;
 }
 
-void renderer::draw_quads(cv::Mat &frame, const camera &cam, const std::vector<const quad *> &quads) const
+const quad * renderer::draw_quads (cv::Mat &frame, const camera &cam, const std::vector<const quad *> &quads,
+                                   cv::Point mouse_pos) const
 {
-    if (quads.empty ()) return;
+    if (quads.empty ()) return nullptr;
 
     const mat4 view = cam.view ();
     const mat4 proj = cam.projection ();
@@ -103,6 +104,7 @@ void renderer::draw_quads(cv::Mat &frame, const camera &cam, const std::vector<c
         std::array <cv::Point2f, 4> dst;
         cv::Mat src_bgr, src_mask;
         float zavg;
+        const quad * q;
     };
 
     std::vector <render_item> items;
@@ -145,6 +147,7 @@ void renderer::draw_quads(cv::Mat &frame, const camera &cam, const std::vector<c
         item.src_bgr = std::move (src_bgr);
         item.src_mask = std::move (src_mask);
         item.zavg = zsum_cam / 4.f;
+        item.q = q;
         items.emplace_back (std::move (item));
     }
 
@@ -153,6 +156,7 @@ void renderer::draw_quads(cv::Mat &frame, const camera &cam, const std::vector<c
         return a.zavg < b.zavg;
     });
 
+    const quad * hit_quad{};
     for (auto it : items)
     {
         cv::Size texture_size_ {it.src_bgr.cols, it.src_bgr.rows};
@@ -165,19 +169,62 @@ void renderer::draw_quads(cv::Mat &frame, const camera &cam, const std::vector<c
         };
         cv::Mat ptr = cv::getPerspectiveTransform (src, std::vector<cv::Point2f> (it.dst.begin (), it.dst.end ()));
 
+        /// mouse hit test
+        {
+            const cv::Point2f p = cv::Point2f (static_cast<float> (mouse_pos.x),
+                                               static_cast<float> (mouse_pos.y));
+
+            auto sgn = [] (const cv::Point2f &a, const cv::Point2f &b, cv::Point2f &c)
+            {
+                return (a.x - c.x) * (b.y - c.y) - (b.x - c.x) * (a.y - c.y);
+            };
+            bool b1 = sgn (p, it.dst[0], it.dst[1]) < 0.f;
+            bool b2 = sgn (p, it.dst[1], it.dst[2]) < 0.f;
+            bool b3 = sgn (p, it.dst[2], it.dst[3]) < 0.f;
+            bool b4 = sgn (p, it.dst[3], it.dst[0]) < 0.f;
+
+            if ((b1 == b2) && (b2 == b3) && (b3 == b4))
+            {
+                cv::Mat inv;
+                if (cv::invert (ptr, inv))
+                {
+                    std::vector<cv::Point2f> in{ cv::Point2f(p.x, p.y) };
+                    std::vector<cv::Point2f> out;
+                    cv::perspectiveTransform(in, out, inv);
+
+                    double u = out[0].x;
+                    double v = out[0].y;
+                    int ix = static_cast<int> (std::floor (u));
+                    int iy = static_cast<int> (std::floor (v));
+
+                    if (ix >= 0 && iy >= 0 && ix < it.src_mask.cols && iy < it.src_mask.rows)
+                    {
+                        uchar a = it.src_mask.at<uchar> (iy, ix);
+                        if (a > 16)
+                        {
+                            hit_quad = it.q;
+                        }
+                    }
+                }
+            }
+        }
+
         cv::Mat warped, warped_mask;
         cv::warpPerspective (it.src_bgr, warped, ptr, frame.size (), cv::INTER_LINEAR, cv::BORDER_CONSTANT);
         cv::warpPerspective (it.src_mask, warped_mask, ptr, frame.size (), cv::INTER_NEAREST);
 
         warped.copyTo (frame, warped_mask);
     }
+
+    return hit_quad;
 }
 
 
-void renderer::draw_quad (cv::Mat & frame, const camera & cam, const quad & q) const
+const quad * renderer::draw_quad (cv::Mat & frame, const camera & cam, const quad & q,
+                                  cv::Point mouse_pos) const
 {
     std::vector<const quad *> quads {&q};
-    draw_quads (frame, cam, quads);
+    return draw_quads (frame, cam, quads, mouse_pos);
 }
 
 

@@ -87,7 +87,9 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
         // cube_.gather (quads);
         for (unsigned int i = 0; i < enemies_.size (); i++)
             quads.push_back (&enemies_[i].get_quad ());
-        renderer_->draw_quads (frame, camera_, quads);
+
+        const quad * hit_quad =
+            renderer_->draw_quads (frame, camera_, quads, input.mouse_pos ());
     }
 
     hud_.draw_game_hud (frame, input);

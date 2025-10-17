@@ -7,66 +7,76 @@
 namespace eng::gfx
 {
 
-void blit_with_alpha (cv::Mat & frame, const cv::Mat & src, const cv::Rect& dst_rect)
+inline void blit_with_alpha (cv::Mat& frame, const cv::Mat& src, const cv::Rect& dst_rect)
 {
     if (src.empty ()) return;
 
-    /// build target rect on a frame
-    cv::Rect full (0, 0, frame.cols, frame.rows);
-    cv::Rect domain = dst_rect & full;
-    if (domain.width <= 0 || domain.height <= 0) return;
+    cv::Rect bounds (0,0, frame.cols, frame.rows);
+    cv::Rect roi = dst_rect & bounds;
+    if (roi.empty ()) return;
 
-    /// crop src to fit inside domain
     float sx = static_cast<float> (src.cols) / dst_rect.width;
     float sy = static_cast<float> (src.rows) / dst_rect.height;
-    cv::Rect cr(
-        static_cast<int> ((domain.x - dst_rect.x) * sx),
-        static_cast<int> ((domain.y - dst_rect.y) * sy),
-        static_cast<int> (domain.width * sx),
-        static_cast<int> (domain.height * sy)
-        );
-    cv::Mat src_cropped = src (cr);
 
-    /// resize src to fit in domain
-    cv::Mat src_resized;
-    if (src_cropped.size () != domain.size ())
-      cv::resize (src_cropped, src_resized, domain.size (), 0, 0, cv::INTER_LINEAR);
-    else
-      src_resized = src_cropped;
+    cv::Rect cr (static_cast<int> ((roi.x - dst_rect.x) * sx),
+                static_cast<int> ((roi.y - dst_rect.y) * sy),
+                static_cast<int> (roi.width * sx),
+                static_cast<int> (roi.height * sy));
 
-    /// alpha case
-    if (src_resized.channels () == 4)
+    cr &= cv::Rect (0,0, src.cols, src.rows);
+    if (cr.empty ()) return;
+
+    std::vector<cv::Mat> s(4);
+    cv::split(src(cr), s);
+    for (int i = 0; i < 3; i++)
+        s[i].convertTo(s[i], CV_32F, 1.0/255.0);
+    s[3].convertTo(s[3], CV_32F, 1.0/255.0);
+
+    /// premult alpha
+    for (int i = 0; i < 3; i++)
+        s[i] = s[i].mul (s[3]);
+
+    for (int i = 0; i < 4; i++)
+        if (s[i].size () != roi.size ())
+            cv::resize (s[i], s[i], roi.size (), 0, 0, cv::INTER_LINEAR);
+
+    cv::Mat dstROI = frame (roi);
+
+    if (dstROI.channels() == 3)
     {
-        std::vector<cv::Mat> channels;
-        cv::split (src_resized, channels);
-        cv::Mat bgr, alpha;
-        cv::merge (std::vector<cv::Mat>{channels[0], channels[1], channels[2]}, bgr);
-        alpha = channels[3];
+        cv::Mat dstf;
+        dstROI.convertTo (dstf, CV_32FC3, 1.0/255.0);
 
-        /// alpha -> [0..1]
-        cv::Mat alpha_f;
-        alpha.convertTo (alpha_f, CV_32FC1, 1. / 255.);
+        std::vector<cv::Mat> d(3);
+        cv::split (dstf, d);
+        cv::Mat invA = 1. - s[3];
+        for (int i = 0; i < 3; i++)
+            d[i] = d[i].mul(invA) + s[i];
 
-        cv::Mat dst_ROI = frame (domain);
-
-        cv::Mat bgr_f, dst_f;
-        bgr.convertTo (bgr_f, CV_32FC3, 1. / 255.);
-        dst_ROI.convertTo (dst_f, CV_32FC3, 1. / 255.);
-
-        cv::Mat alpha3;
-        cv::Mat alpha3_ch[] = {alpha_f, alpha_f, alpha_f};
-        cv::merge (alpha3_ch, 3, alpha3);
-
-        cv::Mat out = bgr_f.mul (alpha3) + dst_f.mul (1. - alpha3);
-        out.convertTo (dst_ROI, CV_8UC3, 255);
+        cv::merge (d, dstf);
+        dstf.convertTo (dstROI, CV_8UC3, 255.0);
     }
     else
     {
-        src_resized.copyTo (frame (domain));
+        std::vector<cv::Mat> d(4);
+        cv::split(dstROI, d);
+
+        for (int i = 0; i < 4; i++)
+            d[i].convertTo (d[i], CV_32F, 1.0/255.0);
+
+        cv::Mat invA = 1. - s[3];
+        for (int i = 0; i < 3; i++)
+            d[i] = d[i].mul (invA) + s[i];
+
+        d[3] = d[3].mul (invA) + s[3];
+
+        for (int i = 0; i < 4; i++)
+            d[i].convertTo (d[i], CV_8U, 255.0);
+
+        cv::merge(d, dstROI);
     }
-
-
 }
 
 }
+
 #endif // GFX_HELPER_H

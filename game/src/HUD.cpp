@@ -4,15 +4,26 @@
 #include "core/math/vec3.h"
 #include "gfx/gfx_helper.h"
 
-void HUD::draw_game_hud (cv::Mat & frame, input_system & input)
+void HUD::draw_game_hud (cv::Mat & frame, input_system & input, bool shooting)
 {
-    float crosshair_size = 50;
+    const float crosshair_size = 50.f;
+    const float mf_size_mult = 1.7f;
 
     std::shared_ptr<eng::gfx::texture> crosshair =
         texture_manager_.load (std::string (RES_DIR) + "crosshair.png");
     eng::gfx::blit_with_alpha (frame, crosshair->mat (),
         cv::Rect (input.mouse_pos ().x - crosshair_size / 2, input.mouse_pos ().y - crosshair_size / 2,
             crosshair_size, crosshair_size));
+
+    if (shooting)
+    {
+        const float mf_size = crosshair_size * mf_size_mult;
+        std::shared_ptr<eng::gfx::texture> muzzle_flash =
+            texture_manager_.load (std::string (RES_DIR) + "MuzzleFlash.png");
+        eng::gfx::blit_with_alpha (frame, muzzle_flash->mat(),
+            cv::Rect (input.mouse_pos ().x - mf_size / 2, input.mouse_pos ().y - mf_size / 2,
+                mf_size, mf_size));
+    }
 }
 
 void HUD::draw_debug_hud (cv::Mat &frame, float fps, input_system & input)

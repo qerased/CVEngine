@@ -14,7 +14,7 @@ class HUD
     void draw_key (cv::Mat & frame, cv::Point pos, const char * label, bool is_down);
 public:
     void draw_debug_hud (cv::Mat &frame, float fps, input_system & input);
-    void draw_game_hud (cv::Mat & frame, input_system & input);
+    void draw_game_hud (cv::Mat & frame, input_system & input, bool shooting = false);
 
     void draw_axes_gizmo (cv::Mat & frame, const cv::Size & screen,
                           const eng::gfx::camera & cam,

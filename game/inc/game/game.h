@@ -2,6 +2,7 @@
 #define GAME_H
 
 #include "game/HUD.h"
+#include "gfx/billboard.h"
 
 #include "platform/window.h"
 #include "platform/input.h"
@@ -20,6 +21,7 @@ class game_t
     using renderer = eng::gfx::renderer;
     using quad = eng::gfx::quad;
     using cube = eng::gfx::cube;
+    using billboard = eng::gfx::billboard;
 
     cv::Size screen_ {1280, 720};
     HUD hud_;
@@ -32,10 +34,12 @@ class game_t
     quad quad_;
     quad floor_;
     cube cube_; float cube_angle_ {};
+    billboard billboard_;
 
     eng::gfx::texture_manager texture_manager_;
     std::shared_ptr<texture> bricks_;
     std::shared_ptr<texture> planks_;
+    std::shared_ptr<texture> base_enemy_;;
     eng::gfx::material mat_bricks_, mat_planks_;
 
     float mouse_sensitivity_{0.0025f};

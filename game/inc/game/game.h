@@ -42,6 +42,9 @@ class game_t
     float move_speed_{2.5f};
 
     void draw_centered_sprite (cv::Mat & frame, const texture & texture, float scale = 1.);
+    void load_textures ();
+    void init_quads ();
+    void setup_camera ();
 public:
     void init   (window_t & window);
     void render (cv::Mat & frame, float fps, input_system & input);

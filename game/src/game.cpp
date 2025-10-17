@@ -8,12 +8,24 @@ void game_t::init (window_t & window)
 {
     screen_ = window.size ();
 
+    load_textures ();
+    init_quads ();
+    setup_camera ();
+
+    renderer_ = std::make_unique<renderer> (screen_);
+}
+
+void game_t::load_textures ()
+{
     bricks_ = texture_manager_.load (std::string(RES_DIR) + "Bricks.jpg");
     planks_ = texture_manager_.load (std::string(RES_DIR) + "Planks.jpg");
 
     mat_bricks_ = eng::gfx::material::single (bricks_);
     mat_planks_ = eng::gfx::material::tiled  (planks_, 2, 2);
+}
 
+void game_t::init_quads ()
+{
     quad_ = quad::make (1.5f, 1.5f, bricks_);
     quad_.material_ = &mat_bricks_;
     quad_.model = eng::core::math::mat4::mul (
@@ -32,7 +44,10 @@ void game_t::init (window_t & window)
     cube_.set_world (eng::core::math::mat4::mul (
         eng::core::math::mat4::translate (eng::core::math::vec3{0.f, 0.f, 0.f}),
         eng::core::math::mat4::rotateX (0.)));
+}
 
+void game_t::setup_camera ()
+{
     float aspect = static_cast<float> (screen_.width) / screen_.height;
     camera_.set_perspective (60.f, aspect, 0.1f, 50.f);
 
@@ -41,9 +56,8 @@ void game_t::init (window_t & window)
     cam_pitch_ = 0.f;
 
     camera_.set_pose (cam_pos, cam_yaw_, cam_pitch_);
-
-    renderer_ = std::make_unique<renderer> (screen_);
 }
+
 
 /// test render
 void game_t::render (cv::Mat & frame, float fps, input_system & input)

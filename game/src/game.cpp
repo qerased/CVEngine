@@ -90,7 +90,8 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
         renderer_->draw_quads (frame, camera_, quads);
     }
 
-    hud_.draw (frame, fps, input);
+    hud_.draw_game_hud (frame, input);
+    hud_.draw_debug_hud (frame, fps, input);
     hud_.draw_axes_gizmo (frame, screen_, camera_);
 }
 

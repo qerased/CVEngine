@@ -39,7 +39,7 @@ class game_t
     eng::gfx::texture_manager texture_manager_;
     std::shared_ptr<texture> bricks_;
     std::shared_ptr<texture> planks_;
-    std::shared_ptr<texture> base_enemy_;;
+    std::shared_ptr<texture> base_enemy_;
     eng::gfx::material mat_bricks_, mat_planks_;
 
     float mouse_sensitivity_{0.0025f};

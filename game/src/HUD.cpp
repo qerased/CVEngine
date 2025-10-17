@@ -2,8 +2,20 @@
 
 #include <opencv2/imgproc.hpp>
 #include "core/math/vec3.h"
+#include "gfx/gfx_helper.h"
 
-void HUD::draw (cv::Mat &frame, float fps, input_system & input)
+void HUD::draw_game_hud (cv::Mat & frame, input_system & input)
+{
+    float crosshair_size = 50;
+
+    std::shared_ptr<eng::gfx::texture> crosshair =
+        texture_manager_.load (std::string (RES_DIR) + "crosshair.png");
+    eng::gfx::blit_with_alpha (frame, crosshair->mat (),
+        cv::Rect (input.mouse_pos ().x - crosshair_size / 2, input.mouse_pos ().y - crosshair_size / 2,
+            crosshair_size, crosshair_size));
+}
+
+void HUD::draw_debug_hud (cv::Mat &frame, float fps, input_system & input)
 {
     using Key = eng::core::platform::Key;
 
@@ -20,7 +32,7 @@ void HUD::draw (cv::Mat &frame, float fps, input_system & input)
     draw_key (frame, base + cv::Point(40, 40), "S", input.is_down (Key::S));
     draw_key (frame, base + cv::Point(80, 40), "D", input.is_down (Key::D));
 
-    cv::drawMarker (frame, input.mouse_pos (), {255, 255, 255}, 12, 2, cv::LINE_AA);
+    // cv::drawMarker (frame, input.mouse_pos (), {255, 255, 255}, 12, 2, cv::LINE_AA);
 }
 
 void HUD::draw_key (cv::Mat &frame, cv::Point pos, const char * label, bool is_down)

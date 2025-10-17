@@ -49,6 +49,9 @@ namespace eng::core::platform
 
         if (event == cv::EVENT_RBUTTONDOWN) rmb_down_ = true;
         if (event == cv::EVENT_RBUTTONUP)   rmb_down_ = false;
+
+        if (event == cv::EVENT_LBUTTONDOWN) lmb_down_ = true;
+        if (event == cv::EVENT_LBUTTONUP)   lmb_down_ = false;
     }
 
     bool input_system::is_pressed (Key k) const

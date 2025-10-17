@@ -32,6 +32,7 @@ namespace eng::core::platform
         cv::Point mouse_pos_;
 
         bool rmb_down_ {false};
+        bool lmb_down_ {false};
         cv::Point mouse_prev_pos_{};
         cv::Point mouse_delta_{};
 
@@ -48,6 +49,7 @@ namespace eng::core::platform
         cv::Point mouse_pos () const { return mouse_pos_; }
 
         bool rmb_down () const { return rmb_down_; }
+        bool lmb_down () const { return lmb_down_; }
         cv::Point mouse_delta () const { return mouse_delta_; }
     };
 }

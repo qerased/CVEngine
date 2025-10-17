@@ -34,7 +34,7 @@ class game_t
     quad quad_;
     quad floor_;
     cube cube_; float cube_angle_ {};
-    billboard billboard_;
+    std::vector <billboard> enemies_ {};
 
     eng::gfx::texture_manager texture_manager_;
     std::shared_ptr<texture> bricks_;

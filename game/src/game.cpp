@@ -49,9 +49,13 @@ void game_t::init_quads ()
         eng::core::math::mat4::rotateX (0.)));
     */
 
-    billboard_ = billboard::make (1.f, 1.5f, base_enemy_);
-    billboard_.set_pos (eng::core::math::vec3 (0.f, 0.8f, 0.f));
-    billboard_.update (camera_.pos ());
+    enemies_.resize (3);
+    for (int i = 0; i < 3; i++)
+    {
+        enemies_[i] = billboard::make (1.f, 1.5f, base_enemy_);
+        enemies_[i].set_pos (eng::core::math::vec3 (2.f * (i - 1), 0.8f, 0.f));
+        enemies_[i].update (camera_.pos ());
+    }
 }
 
 void game_t::setup_camera ()
@@ -75,12 +79,14 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
         draw_centered_sprite (frame, *bricks_, 0.3);
     */
 
-    if (renderer_) {
+    if (renderer_)
+    {
         std::vector<const quad *> quads;
         // quads.push_back (&floor_);
         // quads.push_back (&quad_);
         // cube_.gather (quads);
-        quads.push_back (&billboard_.get_quad ());
+        for (unsigned int i = 0; i < enemies_.size (); i++)
+            quads.push_back (&enemies_[i].get_quad ());
         renderer_->draw_quads (frame, camera_, quads);
     }
 
@@ -119,7 +125,8 @@ void game_t::update (float dt, input_system & input)
         eng::core::math::mat4::translate (eng::core::math::vec3{0.f, 0.f, 0.f}),
         eng::core::math::mat4::rotateX (cube_angle_)));
 
-    billboard_.update (camera_.pos ());
+    for (unsigned int i = 0; i < enemies_.size (); i++)
+        enemies_[i].update (camera_.pos ());
 }
 
 

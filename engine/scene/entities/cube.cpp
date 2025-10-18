@@ -1,22 +1,22 @@
-#include "inc/gfx/cube.h"
+#include "cube.h"
 
-namespace eng::gfx
+namespace eng::scene
 {
 
-cube cube::make (float size, material * material_all, material * per_face[6])
+cube cube::make (float size, gfx::material * material_all, gfx::material * per_face[6])
 {
     cube c;
     const float h = size * 0.5f;
 
-    auto mat_for = [&] (int index) -> material*
+    auto mat_for = [&] (int index)
     {
         if (per_face) return per_face[index];
         return material_all;
     };
 
-    auto base_quad = [&] (material * m) -> quad
+    auto base_quad = [&] (gfx::material * m)
     {
-        quad q = quad::make (size, size, (m && m->texture_) ? m->texture_ : nullptr);
+        gfx::quad q = gfx::quad::make (size, size, (m && m->texture_) ? m->texture_ : nullptr);
         q.material_ = m;
         return q;
     };
@@ -49,7 +49,7 @@ void cube::set_world (const mat4 world)
         faces_[i].model = mat4::mul (world, local_models_[i]);
 }
 
-void cube::gather (std::vector<const quad*> & out) const
+void cube::gather (std::vector<const gfx::quad*> & out) const
 {
     for (int i = 0; i < 6; i++)
         out.push_back (&faces_[i]);

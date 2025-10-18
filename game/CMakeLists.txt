@@ -14,6 +14,8 @@ target_include_directories (VirtualOn PRIVATE
     ${CMAKE_SOURCE_DIR}/engine/core/math
     ${CMAKE_SOURCE_DIR}/engine/core/platform/inc
     ${CMAKE_SOURCE_DIR}/engine/gfx/inc
+    ${CMAKE_SOURCE_DIR}/engine/scene/
+    ${CMAKE_SOURCE_DIR}/engine/scene/inc
 )
 
 find_package (OpenCV REQUIRED)

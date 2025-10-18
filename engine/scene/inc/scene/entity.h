@@ -6,11 +6,10 @@
 #include <vector>
 
 #include "transform.h"
+#include "gfx/quad.h"
 
 namespace eng::scene
 {
-
-struct quad;
 
 struct entity
 {
@@ -20,7 +19,7 @@ struct entity
     virtual ~entity () = default;
 
     virtual void update (float dt) = 0;
-    virtual void gather (std::vector<const quad *> quads) const = 0;
+    virtual void gather (std::vector<const gfx::quad *> quads) const = 0;
 
     void set_active (bool v) { active_ = v; }
     bool is_active () const { return active_; }

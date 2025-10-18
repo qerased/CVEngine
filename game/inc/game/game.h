@@ -2,13 +2,13 @@
 #define GAME_H
 
 #include "game/HUD.h"
-#include "gfx/billboard.h"
+#include "entities/billboard.h"
 
 #include "platform/window.h"
 #include "platform/input.h"
 
 #include "gfx/camera.h"
-#include "gfx/cube.h"
+#include "entities/cube.h"
 #include "gfx/renderer.h"
 #include "gfx/texture_manager.h"
 
@@ -20,8 +20,8 @@ class game_t
     using camera = eng::gfx::camera;
     using renderer = eng::gfx::renderer;
     using quad = eng::gfx::quad;
-    using cube = eng::gfx::cube;
-    using billboard = eng::gfx::billboard;
+    using cube = eng::scene::cube;
+    using billboard = eng::scene::billboard;
 
     cv::Size screen_ {1280, 720};
     HUD hud_;

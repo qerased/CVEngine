@@ -1,19 +1,19 @@
 #ifndef BILLBOARD_H
 #define BILLBOARD_H
 
-#include "quad.h"
+#include "gfx/quad.h"
 
-namespace eng::gfx
+namespace eng::scene
 {
 
 class billboard
 {
 public:
 
-    static billboard make (float sizex, float sizey, std::shared_ptr<texture> tex_)
+    static billboard make (float sizex, float sizey, std::shared_ptr<gfx::texture> tex_)
     {
         billboard b;
-        b.quad_ = quad::make (sizex, sizey, tex_);
+        b.quad_ = gfx::quad::make (sizex, sizey, tex_);
         return b;
     }
 
@@ -33,13 +33,13 @@ public:
         quad_.model = core::math::mat4::mul (T, R);
     }
 
-    const quad & get_quad () const
+    const gfx::quad & get_quad () const
     {
         return quad_;
     }
 
 private:
-    quad quad_;
+    gfx::quad quad_;
     core::math::vec3 pos_;
 };
 

@@ -23,7 +23,8 @@ SET (ENGINE_HEADERS
     gfx/inc/gfx/quad.h
     gfx/inc/gfx/camera.h
     gfx/inc/gfx/renderer.h
-    scene/inc/scene/transform.h)
+    scene/inc/scene/transform.h
+    scene/inc/scene/entity.h)
 
 add_library (CVEngine STATIC
     ${ENGINE_SOURCES}

@@ -1,0 +1,45 @@
+#ifndef ENTITY_H
+#define ENTITY_H
+
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "transform.h"
+
+namespace eng::scene
+{
+
+struct quad;
+
+struct entity
+{
+    transform transform_;
+
+    explicit entity (std::string name) : name_ (std::move (name)) {}
+    virtual ~entity () = default;
+
+    virtual void update (float dt) = 0;
+    virtual void gather (std::vector<const quad *> quads) const = 0;
+
+    void set_active (bool v) { active_ = v; }
+    bool is_active () const { return active_; }
+
+    const std::string& get_name () const { return name_; }
+
+    template <typename T, typename... Args>
+    static std::unique_ptr<T> make (Args&&... args)
+    {
+        static_assert (std::is_base_of<entity, T>::value,
+                        "T must derive from entity class");
+        return std::make_unique<T> (std::forward<Args>(args)...);
+    }
+
+private:
+    std::string name_;
+    bool active_ = true;
+};
+
+}
+
+#endif // ENTITY_H

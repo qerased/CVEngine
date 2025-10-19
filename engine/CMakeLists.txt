@@ -27,7 +27,8 @@ SET (ENGINE_HEADERS
     scene/inc/scene/transform.h
     scene/inc/scene/entity.h
     scene/inc/scene/update_context.h
-    scene/inc/scene/scene.h)
+    scene/inc/scene/scene.h
+    scene/inc/scene/rail_path.h)
 
 add_library (CVEngine STATIC
     ${ENGINE_SOURCES}

@@ -48,6 +48,8 @@ class game_t
     float mouse_sensitivity_{0.0025f};
     float move_speed_{2.5f};
 
+    int score_{0};
+
     void draw_centered_sprite (cv::Mat & frame, const texture & texture, float scale = 1.);
     void load_textures ();
     void init_scene ();

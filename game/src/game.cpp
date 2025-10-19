@@ -32,12 +32,19 @@ void game_t::load_textures ()
 
 void game_t::init_scene ()
 {
+    std::vector<eng::core::math::vec3> spawns =
+    {
+        eng::core::math::vec3{-2.5f, 0.0f, -3.5f},
+        eng::core::math::vec3{ 0.0f, 0.0f, -4.2f},
+        eng::core::math::vec3{ 3.0f, 0.0f, -3.2f}
+    };
+
     for (int i = 0; i < 3; i++)
     {
         eng::scene::transform tr;
-        tr.position = eng::core::math::vec3 (2.f * (i - 1), 0.8f, 0.f);
-        tr.scale = eng::core::math::vec3 (1.f, 1.5f, 1.f);
-        scene_.emplace<enemy> ("enemy", mat_base_enemy, tr);
+        tr.position = spawns[i];
+        tr.scale = eng::core::math::vec3 (1.f, 1.4f, 1.f);
+        scene_.emplace<enemy_entity> ("enemy", mat_base_enemy, tr);
     }
 }
 
@@ -141,6 +148,12 @@ void game_t::update (float dt, input_system & input)
         eng::core::math::mat4::translate (eng::core::math::vec3{0.f, 0.f, 0.f}),
         eng::core::math::mat4::rotateX (cube_angle_)));
     */
+
+    for (auto & u : scene_.get_entities ()) {
+        auto * enemy = dynamic_cast<enemy_entity*> (u.get ());
+        if (!enemy) continue;
+        score_ += enemy->take_pending_score ();
+    }
 
     eng::scene::update_context context {dt, &input, &camera_, texture_manager_.get ()};
     scene_.update (context);

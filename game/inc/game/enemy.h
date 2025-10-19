@@ -2,15 +2,128 @@
 #define ENEMY_H
 #include "entities/billboard.h"
 
-struct enemy : eng::scene::billboard
+enum class enemy_state
 {
-    enemy (std::string name, eng::gfx::material mat, eng::scene::transform tr) :
-        billboard (std::move (name), std::move (mat), std::move (tr)) {}
+    hidden, popup, exposed, hit, down
+};
+
+struct enemy_config
+{
+    float popup_time = 0.35f;
+    float exposed_time = 2.f;
+    int hp = 1;
+    int score_on_kill = 100;
+};
+
+struct enemy_entity : eng::scene::entity
+{
+
+    enemy_entity (std::string name,
+                  const eng::gfx::material &mat,
+                  eng::scene::transform tr_,
+                  enemy_config cfg = {}) :
+    entity (std::move(name), mat, tr_),
+    cfg_ (cfg),
+    bb_ (eng::scene::billboard (name, mat, transform_))
+    {
+        hp_ = cfg.hp;
+    }
+
+    void update (eng::scene::update_context & context) override
+    {
+        if (!is_active ()) return;
+        bb_.update (context);
+
+        switch (state_)
+        {
+            case enemy_state::hidden:
+                state_ = enemy_state::popup; /// TODO: rework this to not loop forever
+                timer_ = 0.f;
+                break;
+            case enemy_state::popup:
+                timer_ += context.dt;
+                popup_alpha_ = std::clamp (timer_ / cfg_.popup_time, 0.f, 1.f);
+                apply_popup_offset ();
+                if (timer_ > cfg_.popup_time)
+                {
+                    state_ = enemy_state::exposed;
+                    timer_ = 0.f;
+                }
+                break;
+            case enemy_state::exposed:
+                timer_ += context.dt;
+                if (timer_ > cfg_.exposed_time)
+                {
+                    state_ = enemy_state::hidden;
+                    timer_ = 0.f;
+                    popup_alpha_ = 0.f;
+                    apply_popup_offset ();
+                }
+                break;
+            case enemy_state::hit:
+                timer_ += context.dt;
+                if (timer_ >= 0.15f) // TODO: this can also be a cfg param, i.e. small delay
+                {
+                    state_ = enemy_state::down;
+                    timer_ = 0.f;
+                }
+                break;
+            case enemy_state::down:
+                set_active (false);
+                break;
+        }
+    }
+
+    void gather (std::vector<const eng::gfx::quad *> &out)
+    {
+        bb_.gather (out);
+    }
 
     void on_click() override
     {
-        set_active (false);
-    };
+        if (!is_active ()) return;
+        if (state_ != enemy_state::exposed) return;
+
+        if (hp_ > 0) hp_--;
+        state_ = (hp_ <= 0) ? enemy_state::hit : enemy_state::exposed;
+        timer_ = 0.f;
+        pending_score = cfg_.score_on_kill;
+    }
+
+    int take_pending_score ()
+    {
+        int t = pending_score;
+        pending_score = 0;
+        return t;
+    }
+
+    void trigger_popup ()
+    {
+        state_ = enemy_state::popup;
+        timer_ = 0.f;
+    }
+
+private:
+    void apply_popup_offset ()
+    {
+        /// TODO: make this a param & add some interpolation here
+        const float lift = 1.2f;
+        eng::core::math::vec3 pos = transform_.position;
+        pos.y += popup_alpha_ * lift;
+        bb_.transform_.position = pos;;
+    }
+
+    enemy_config cfg_{};
+    enemy_state state_{enemy_state::hidden};
+    int hp_{1};
+
+    float timer_{0.f};
+    float popup_alpha_{0.f};
+    bool hovered_{false};
+    int pending_score{100};
+
+    eng::scene::billboard bb_;
+    eng::gfx::material mat_;
 };
 
 #endif // ENEMY_H

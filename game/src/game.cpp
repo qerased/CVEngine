@@ -12,7 +12,7 @@ void game_t::init (window_t & window)
 
     texture_manager_ = std::make_shared<eng::gfx::texture_manager> ();
     load_textures ();
-    init_quads ();
+    init_scene ();
 
     hud_.init_hud (texture_manager_);
     renderer_ = std::make_unique<renderer> (screen_);
@@ -29,35 +29,14 @@ void game_t::load_textures ()
     mat_base_enemy = eng::gfx::material::single (base_enemy_);
 }
 
-void game_t::init_quads ()
+void game_t::init_scene ()
 {
-    /*
-    quad_ = quad::make (1.5f, 1.5f, bricks_);
-    quad_.material_ = &mat_bricks_;
-    quad_.model = eng::core::math::mat4::mul (
-        eng::core::math::mat4::translate (eng::core::math::vec3{0.f, 0.8f, 0.f}),
-        eng::core::math::mat4::rotateY (12.f)
-    );
-
-    floor_ = quad::make (12.f, 12.f, planks_);
-    floor_.material_ = &mat_planks_;
-    floor_.model = eng::core::math::mat4::mul (
-        eng::core::math::mat4::translate (eng::core::math::vec3{0.f, -3.f, 0.f}),
-        eng::core::math::mat4::rotateX (-M_PI / 2.f));
-
-    */
-    cube_ = eng::scene::entity::make<cube> ("cube", 1.f, &mat_planks_, nullptr);
-    cube_->set_world (eng::core::math::mat4::mul (
-        eng::core::math::mat4::translate (eng::core::math::vec3{0.f, 0.f, 0.f}),
-        eng::core::math::mat4::rotateX (0.)));
-
-    enemies_.resize (3);
-    eng::scene::update_context context {0., nullptr, &camera_, texture_manager_.get ()};
     for (int i = 0; i < 3; i++)
     {
-        enemies_[i] = eng::scene::entity::make<billboard> ("enemy", 1.f, 1.5f, mat_base_enemy);
-        enemies_[i]->transform_.position = eng::core::math::vec3 (2.f * (i - 1), 0.8f, 0.f);
-        enemies_[i]->update (context);
+        eng::scene::transform tr;
+        tr.position = eng::core::math::vec3 (2.f * (i - 1), 0.8f, 0.f);
+        tr.scale = eng::core::math::vec3 (1.f, 1.5f, 1.f);
+        scene_.emplace<billboard> ("enemy", mat_base_enemy, tr);
     }
 }
 
@@ -82,18 +61,14 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
         draw_centered_sprite (frame, *bricks_, 0.3);
     */
 
-    if (renderer_)
-    {
-        std::vector<const quad *> quads;
-        // quads.push_back (&floor_);
-        // quads.push_back (&quad_);
-        // cube_->gather (quads);
-        for (unsigned int i = 0; i < enemies_.size (); i++)
-            enemies_[i]->gather (quads);
+    if (!renderer_)
+        return;
 
-        const quad * hit_quad =
-            renderer_->draw_quads (frame, camera_, quads, input.mouse_pos ());
-    }
+    std::vector<const quad *> quads;
+    scene_.gather (quads);
+
+    const quad * hit_quad =
+        renderer_->draw_quads (frame, camera_, quads, input.mouse_pos ());
 
     /// TODO: update shooting critera here
     hud_.draw_game_hud (frame, input, input.lmb_down ());
@@ -127,14 +102,15 @@ void game_t::update (float dt, input_system & input)
 
     camera_.set_pose (cam_pos, cam_yaw_, cam_pitch_);
 
+    /*
     cube_angle_ += dt * 0.8f;
     cube_->set_world (eng::core::math::mat4::mul (
         eng::core::math::mat4::translate (eng::core::math::vec3{0.f, 0.f, 0.f}),
         eng::core::math::mat4::rotateX (cube_angle_)));
+    */
 
     eng::scene::update_context context {dt, &input, &camera_, texture_manager_.get ()};
-    for (unsigned int i = 0; i < enemies_.size (); i++)
-        enemies_[i]->update (context);
+    scene_.update (context);
 }
 
 

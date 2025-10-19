@@ -11,6 +11,7 @@
 #include "entities/cube.h"
 #include "gfx/renderer.h"
 #include "gfx/texture_manager.h"
+#include "scene/scene.h"
 
 class game_t
 {
@@ -31,10 +32,12 @@ class game_t
     eng::core::math::vec3 cam_pos {0.f, 0.5f, 2.2f};
 
     std::unique_ptr<renderer> renderer_ {nullptr};
+
+    eng::scene::scene scene_;
+
     quad quad_;
     quad floor_;
     std::unique_ptr<cube> cube_; float cube_angle_ {};
-    std::vector <std::unique_ptr<billboard>> enemies_ {};
 
     std::shared_ptr<eng::gfx::texture_manager> texture_manager_;
     std::shared_ptr<texture> bricks_;
@@ -47,7 +50,7 @@ class game_t
 
     void draw_centered_sprite (cv::Mat & frame, const texture & texture, float scale = 1.);
     void load_textures ();
-    void init_quads ();
+    void init_scene ();
     void setup_camera ();
 public:
     void init   (window_t & window);

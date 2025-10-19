@@ -10,11 +10,10 @@ namespace eng::scene
 struct billboard : public entity
 {
     explicit billboard (std::string name) : entity (std::move (name)) {};
-    explicit billboard (std::string name, float sizex, float sizey, gfx::material mat) :
-        entity (std::move (name), mat)
+    explicit billboard (std::string name, gfx::material mat, transform transform_arg) :
+        entity (std::move (name), mat, transform_arg)
     {
-        transform_.scale = core::math::vec3{sizex, sizey, 1.f};
-        quad_ = gfx::quad::make (sizex, sizey, mat_.texture_);
+        quad_ = gfx::quad::make (transform_.scale.x, transform_.scale.y, mat_.texture_);
     };
 
     void update (update_context & context) override

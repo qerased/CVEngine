@@ -12,6 +12,15 @@ struct scene
 {
     scene() = default;
 
+    template <typename T, typename... Args>
+    T* emplace (Args&&... args)
+    {
+        auto ptr = std::make_unique<T> (std::forward<Args>(args)...);
+        T* raw = ptr.get();
+        entities.push_back (std::move(ptr));
+        return raw;
+    }
+
     void add (std::unique_ptr<entity> e) { entities.push_back (std::move (e)); }
     void update (update_context & context);
     void gather (std::vector<const gfx::quad *> & quads) const;

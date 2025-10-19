@@ -15,13 +15,14 @@ namespace eng::scene
 struct entity
 {
     std::string name_;
-    transform transform_;
     gfx::material mat_;
+    transform transform_;
 
     explicit entity (std::string name) : name_ (std::move (name)) {}
-    explicit entity (std::string name, gfx::material mat) :
+    explicit entity (std::string name, gfx::material mat, transform transform_arg = {}) :
         name_ (std::move (name)),
-        mat_ (mat) {}
+        mat_ (mat),
+        transform_ (transform_arg) {}
 
     virtual ~entity () = default;
 

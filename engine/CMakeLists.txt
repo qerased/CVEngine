@@ -7,7 +7,8 @@ SET (ENGINE_SOURCES
     core/platform/input.cpp
     gfx/texture_manager.cpp
     gfx/renderer.cpp
-    scene/entities/cube.cpp)
+    scene/entities/cube.cpp
+    scene/scene.cpp)
 
 SET (ENGINE_HEADERS
     core/math/math_commons.h
@@ -25,7 +26,8 @@ SET (ENGINE_HEADERS
     gfx/inc/gfx/renderer.h
     scene/inc/scene/transform.h
     scene/inc/scene/entity.h
-    scene/inc/scene/update_context.h)
+    scene/inc/scene/update_context.h
+    scene/inc/scene/scene.h)
 
 add_library (CVEngine STATIC
     ${ENGINE_SOURCES}

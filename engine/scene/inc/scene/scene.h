@@ -24,7 +24,7 @@ struct scene
     void add (std::unique_ptr<entity> e) { entities.push_back (std::move (e)); }
     void update (update_context & context);
     void gather (std::vector<const gfx::quad *> & quads) const;
-    void gather_with_owners (std::vector<std::pair<const gfx::quad *, const entity *>> & out) const;
+    void gather_with_owners (std::vector<std::pair<const gfx::quad *, entity *>> & out) const;
 
     const std::vector<std::unique_ptr<entity>> & get_entities () const { return entities; }
 

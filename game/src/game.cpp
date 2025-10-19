@@ -70,6 +70,38 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
     const quad * hit_quad =
         renderer_->draw_quads (frame, camera_, quads, input.mouse_pos ());
 
+    std::vector<std::pair <const quad *, eng::scene::entity *>> pairs;
+    scene_.gather_with_owners (pairs);
+    const auto it = std::find_if (pairs.begin (), pairs.end (),
+        [hit_quad](const std::pair <const quad *, const eng::scene::entity *> &p){ return hit_quad == p.first; });
+
+    for (const auto & p : pairs)
+    {
+        bool hovered = p.second->is_hovered ();
+
+        if (hovered)
+        {
+            if (p.first == hit_quad)
+            {
+                if (input.lmb_down ())
+                    p.second->on_click ();
+            }
+            else
+            {
+                p.second->on_hover_end ();
+            }
+            continue;
+        }
+
+        /// not hovered
+        if (p.first == hit_quad)
+        {
+            p.second->on_hover_begin ();
+            if (input.lmb_down ())
+                p.second->on_click ();
+        }
+    }
+
     /// TODO: update shooting critera here
     hud_.draw_game_hud (frame, input, input.lmb_down ());
     hud_.draw_debug_hud (frame, fps, input);

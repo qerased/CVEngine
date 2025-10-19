@@ -17,7 +17,7 @@ void scene::gather (std::vector<const gfx::quad *> & quads) const
             e->gather (quads);
 }
 
-void scene::gather_with_owners (std::vector<std::pair<const gfx::quad *, const entity *>> &out) const
+void scene::gather_with_owners (std::vector<std::pair<const gfx::quad *, entity *>> &out) const
 {
     std::vector<const gfx::quad *> temp_quads;
     for (auto & e : entities)

@@ -29,6 +29,11 @@ struct entity
     virtual void update (update_context & context) = 0;
     virtual void gather (std::vector<const gfx::quad *> & quads) = 0;
 
+    virtual void on_hover_begin () { mouse_hovering_ = true; }
+    virtual void on_hover_end   () { mouse_hovering_ = false; };
+    virtual void on_click () = 0;
+    bool is_hovered () const { return mouse_hovering_; }
+
     void set_active (bool v) { active_ = v; }
     bool is_active () const { return active_; }
 
@@ -44,6 +49,7 @@ struct entity
 
 private:
     bool active_ = true;
+    bool mouse_hovering_ = false;
 };
 
 }

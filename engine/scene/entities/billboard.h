@@ -35,6 +35,11 @@ struct billboard : public entity
         quads.push_back (&quad_);
     }
 
+    void on_click() override
+    {
+        set_active (false);
+    };
+
 private:
     gfx::quad quad_;
 };

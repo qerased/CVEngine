@@ -13,13 +13,19 @@ namespace eng::scene
 
 struct entity
 {
+    std::string name_;
     transform transform_;
+    gfx::material mat_;
 
     explicit entity (std::string name) : name_ (std::move (name)) {}
+    explicit entity (std::string name, gfx::material mat) :
+        name_ (std::move (name)),
+        mat_ (mat) {}
+
     virtual ~entity () = default;
 
     virtual void update (float dt) = 0;
-    virtual void gather (std::vector<const gfx::quad *> quads) const = 0;
+    virtual void gather (std::vector<const gfx::quad *> & quads) = 0;
 
     void set_active (bool v) { active_ = v; }
     bool is_active () const { return active_; }
@@ -35,7 +41,6 @@ struct entity
     }
 
 private:
-    std::string name_;
     bool active_ = true;
 };
 

@@ -26,6 +26,7 @@ void game_t::load_textures ()
 
     mat_bricks_ = eng::gfx::material::single (bricks_);
     mat_planks_ = eng::gfx::material::tiled  (planks_, 2, 2);
+    mat_base_enemy = eng::gfx::material::single (base_enemy_);
 }
 
 void game_t::init_quads ()
@@ -54,9 +55,9 @@ void game_t::init_quads ()
     enemies_.resize (3);
     for (int i = 0; i < 3; i++)
     {
-        enemies_[i] = billboard::make (1.f, 1.5f, base_enemy_);
-        enemies_[i].set_pos (eng::core::math::vec3 (2.f * (i - 1), 0.8f, 0.f));
-        enemies_[i].update (camera_.pos ());
+        enemies_[i] = eng::scene::entity::make<billboard> ("enemy", 1.f, 1.5f, mat_base_enemy);
+        enemies_[i]->transform_.position = eng::core::math::vec3 (2.f * (i - 1), 0.8f, 0.f);
+        enemies_[i]->update (0., &camera_.pos ());
     }
 }
 
@@ -88,7 +89,7 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
         // quads.push_back (&quad_);
         // cube_.gather (quads);
         for (unsigned int i = 0; i < enemies_.size (); i++)
-            quads.push_back (&enemies_[i].get_quad ());
+            enemies_[i]->gather (quads);
 
         const quad * hit_quad =
             renderer_->draw_quads (frame, camera_, quads, input.mouse_pos ());
@@ -132,7 +133,7 @@ void game_t::update (float dt, input_system & input)
         eng::core::math::mat4::rotateX (cube_angle_)));
 
     for (unsigned int i = 0; i < enemies_.size (); i++)
-        enemies_[i].update (camera_.pos ());
+        enemies_[i]->update (dt, &camera_.pos ());
 }
 
 

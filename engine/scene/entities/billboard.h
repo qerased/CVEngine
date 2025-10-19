@@ -2,45 +2,45 @@
 #define BILLBOARD_H
 
 #include "gfx/quad.h"
+#include "scene/entity.h"
 
 namespace eng::scene
 {
 
-class billboard
+struct billboard : public entity
 {
-public:
-
-    static billboard make (float sizex, float sizey, std::shared_ptr<gfx::texture> tex_)
+    explicit billboard (std::string name) : entity (std::move (name)) {};
+    explicit billboard (std::string name, float sizex, float sizey, gfx::material mat) :
+        entity (std::move (name), mat)
     {
-        billboard b;
-        b.quad_ = gfx::quad::make (sizex, sizey, tex_);
-        return b;
+        transform_.scale = core::math::vec3{sizex, sizey, 1.f};
+        quad_ = gfx::quad::make (sizex, sizey, mat_.texture_);
+    };
+
+    void update (float dt) override
+    {
+        return update (dt, nullptr);
     }
 
-    void set_pos (core::math::vec3 new_pos)
+    void update (float, const core::math::vec3 * const look_at_pos)
     {
-        pos_ = new_pos;
-    }
-
-    void update (core::math::vec3 look_at_pos)
-    {
-        const float dx = pos_.x - look_at_pos.x;
-        const float dz = pos_.z - look_at_pos.z;
+        if (!look_at_pos) return;
+        const float dx = transform_.position.x - look_at_pos->x;
+        const float dz = transform_.position.z - look_at_pos->z;
 
         const float new_y = std::atan2 (-dx, -dz);
-        const core::math::mat4 R = core::math::mat4::rotateY (-new_y);
-        const core::math::mat4 T = core::math::mat4::translate (pos_);
-        quad_.model = core::math::mat4::mul (T, R);
+        transform_.rotation.y = -new_y;
     }
 
-    const gfx::quad & get_quad () const
+    void gather (std::vector<const gfx::quad *> & quads) override
     {
-        return quad_;
+        quad_.model = transform_.model_matrix ();
+        quad_.material_ = &mat_;
+        quads.push_back (&quad_);
     }
 
 private:
     gfx::quad quad_;
-    core::math::vec3 pos_;
 };
 
 

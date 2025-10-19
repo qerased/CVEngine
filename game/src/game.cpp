@@ -3,6 +3,7 @@
 #include "gfx/gfx_helper.h"
 #include "core/math/mat4.h"
 #include "core/math/vec3.h"
+#include "game/enemy.h"
 
 void game_t::init (window_t & window)
 {
@@ -36,7 +37,7 @@ void game_t::init_scene ()
         eng::scene::transform tr;
         tr.position = eng::core::math::vec3 (2.f * (i - 1), 0.8f, 0.f);
         tr.scale = eng::core::math::vec3 (1.f, 1.5f, 1.f);
-        scene_.emplace<billboard> ("enemy", mat_base_enemy, tr);
+        scene_.emplace<enemy> ("enemy", mat_base_enemy, tr);
     }
 }
 

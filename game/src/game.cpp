@@ -52,11 +52,12 @@ void game_t::init_quads ()
         eng::core::math::mat4::rotateX (0.)));
 
     enemies_.resize (3);
+    eng::scene::update_context context {0., nullptr, &camera_, texture_manager_.get ()};
     for (int i = 0; i < 3; i++)
     {
         enemies_[i] = eng::scene::entity::make<billboard> ("enemy", 1.f, 1.5f, mat_base_enemy);
         enemies_[i]->transform_.position = eng::core::math::vec3 (2.f * (i - 1), 0.8f, 0.f);
-        enemies_[i]->update (0., &camera_.pos ());
+        enemies_[i]->update (context);
     }
 }
 
@@ -131,8 +132,9 @@ void game_t::update (float dt, input_system & input)
         eng::core::math::mat4::translate (eng::core::math::vec3{0.f, 0.f, 0.f}),
         eng::core::math::mat4::rotateX (cube_angle_)));
 
+    eng::scene::update_context context {dt, &input, &camera_, texture_manager_.get ()};
     for (unsigned int i = 0; i < enemies_.size (); i++)
-        enemies_[i]->update (dt, &camera_.pos ());
+        enemies_[i]->update (context);
 }
 
 

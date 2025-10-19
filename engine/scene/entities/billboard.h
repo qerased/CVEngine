@@ -17,16 +17,13 @@ struct billboard : public entity
         quad_ = gfx::quad::make (sizex, sizey, mat_.texture_);
     };
 
-    void update (float dt) override
+    void update (update_context & context) override
     {
-        return update (dt, nullptr);
-    }
+        if (!context.camera) return;
+        core::math::vec3 look_at_pos = context.camera->pos ();
 
-    void update (float, const core::math::vec3 * const look_at_pos)
-    {
-        if (!look_at_pos) return;
-        const float dx = transform_.position.x - look_at_pos->x;
-        const float dz = transform_.position.z - look_at_pos->z;
+        const float dx = transform_.position.x - look_at_pos.x;
+        const float dz = transform_.position.z - look_at_pos.z;
 
         const float new_y = std::atan2 (-dx, -dz);
         transform_.rotation.y = -new_y;

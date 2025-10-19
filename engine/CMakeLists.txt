@@ -24,7 +24,8 @@ SET (ENGINE_HEADERS
     gfx/inc/gfx/camera.h
     gfx/inc/gfx/renderer.h
     scene/inc/scene/transform.h
-    scene/inc/scene/entity.h)
+    scene/inc/scene/entity.h
+    scene/inc/scene/update_context.h)
 
 add_library (CVEngine STATIC
     ${ENGINE_SOURCES}

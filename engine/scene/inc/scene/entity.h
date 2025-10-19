@@ -7,6 +7,7 @@
 
 #include "transform.h"
 #include "gfx/inc/gfx/quad.h"
+#include "update_context.h"
 
 namespace eng::scene
 {
@@ -24,7 +25,7 @@ struct entity
 
     virtual ~entity () = default;
 
-    virtual void update (float dt) = 0;
+    virtual void update (update_context & context) = 0;
     virtual void gather (std::vector<const gfx::quad *> & quads) = 0;
 
     void set_active (bool v) { active_ = v; }

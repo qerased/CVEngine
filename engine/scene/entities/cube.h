@@ -15,7 +15,7 @@ struct cube : public entity
     enum face {Front = 0, Back, Left, Right, Top, Bottom};
     void set_world (const mat4 world);
     void gather (std::vector<const gfx::quad*> & out) override;
-    void update (float) override {};
+    void update (update_context &) override {};
 
     const gfx::quad & get_face (face f) const { return faces_[static_cast<int> (f)]; }
           gfx::quad & get_face (face f)       { return faces_[static_cast<int> (f)]; }

@@ -33,7 +33,7 @@ class game_t
     std::unique_ptr<renderer> renderer_ {nullptr};
     quad quad_;
     quad floor_;
-    cube cube_; float cube_angle_ {};
+    std::unique_ptr<cube> cube_; float cube_angle_ {};
     std::vector <std::unique_ptr<billboard>> enemies_ {};
 
     std::shared_ptr<eng::gfx::texture_manager> texture_manager_;

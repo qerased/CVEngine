@@ -1,7 +1,7 @@
 #ifndef TRANSFORM_H
 #define TRANSFORM_H
-#include "mat4.h"
-#include "vec3.h"
+#include "core/math/mat4.h"
+#include "core/math/vec3.h"
 
 namespace eng::scene
 {

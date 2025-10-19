@@ -2,19 +2,20 @@
 #define CUBE_H
 #include "gfx/inc/gfx/material.h"
 #include "gfx/inc/gfx/quad.h"
+#include "scene/inc/scene/entity.h"
 
 namespace eng::scene
 {
 
-struct cube
+struct cube : public entity
 {
     using mat4 = eng::core::math::mat4;
+    cube (std::string name, float size, gfx::material * material_all = nullptr, gfx::material * per_face[6] = nullptr);
 
     enum face {Front = 0, Back, Left, Right, Top, Bottom};
-    static cube make (float size, gfx::material * material_all = nullptr, gfx::material * per_face[6] = nullptr);
-
     void set_world (const mat4 world);
-    void gather (std::vector<const gfx::quad*> & out) const;
+    void gather (std::vector<const gfx::quad*> & out) override;
+    void update (float) override {};
 
     const gfx::quad & get_face (face f) const { return faces_[static_cast<int> (f)]; }
           gfx::quad & get_face (face f)       { return faces_[static_cast<int> (f)]; }

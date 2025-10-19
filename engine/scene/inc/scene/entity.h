@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "transform.h"
-#include "gfx/quad.h"
+#include "gfx/inc/gfx/quad.h"
 
 namespace eng::scene
 {

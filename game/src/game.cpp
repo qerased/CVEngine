@@ -45,12 +45,11 @@ void game_t::init_quads ()
         eng::core::math::mat4::translate (eng::core::math::vec3{0.f, -3.f, 0.f}),
         eng::core::math::mat4::rotateX (-M_PI / 2.f));
 
-
-    cube_ = cube::make (1.f, &mat_planks_, nullptr);
-    cube_.set_world (eng::core::math::mat4::mul (
+    */
+    cube_ = eng::scene::entity::make<cube> ("cube", 1.f, &mat_planks_, nullptr);
+    cube_->set_world (eng::core::math::mat4::mul (
         eng::core::math::mat4::translate (eng::core::math::vec3{0.f, 0.f, 0.f}),
         eng::core::math::mat4::rotateX (0.)));
-    */
 
     enemies_.resize (3);
     for (int i = 0; i < 3; i++)
@@ -87,7 +86,7 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
         std::vector<const quad *> quads;
         // quads.push_back (&floor_);
         // quads.push_back (&quad_);
-        // cube_.gather (quads);
+        // cube_->gather (quads);
         for (unsigned int i = 0; i < enemies_.size (); i++)
             enemies_[i]->gather (quads);
 
@@ -128,7 +127,7 @@ void game_t::update (float dt, input_system & input)
     camera_.set_pose (cam_pos, cam_yaw_, cam_pitch_);
 
     cube_angle_ += dt * 0.8f;
-    cube_.set_world (eng::core::math::mat4::mul (
+    cube_->set_world (eng::core::math::mat4::mul (
         eng::core::math::mat4::translate (eng::core::math::vec3{0.f, 0.f, 0.f}),
         eng::core::math::mat4::rotateX (cube_angle_)));
 

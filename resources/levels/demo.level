@@ -9,6 +9,6 @@ wp  x=0   y=1.0  z=-2   yaw=0    pitch=0  speed=1.0  hold=1.2
 # enemy  x=1.4  y=0.8  z=-3.0  at=2  w=0.9  h=1.6
 
 # --- Geometry ---
-quad x=0  y=0   z=0   w=12  h=12  axis=xz  yaw=0     pitch=0  tex=Bricks.jpg
-quad x=-3 y=0   z=0   w=6   h=3   axis=yz  yaw=3.14  pitch=0  tex=Planks.jpg
-quad x=3  y=0   z=0   w=6   h=3   axis=yz  yaw=0     pitch=0  tex=Quartz.png
+# quad x=0  y=0   z=0   w=12  h=12  axis=xz  yaw=0     pitch=0  tex=Bricks_small.jpg
+quad x=-3 y=0   z=0   w=6   h=3   axis=yz  yaw=3.14  pitch=0  tex=Planks_small.jpg
+quad x=3  y=0   z=0   w=6   h=3   axis=yz  yaw=0     pitch=0  tex=Quartz_small.png

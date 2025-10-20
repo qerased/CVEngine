@@ -2,6 +2,8 @@
 
 #include <opencv2/imgproc.hpp>
 
+#include "inc/gfx/quad_utils.h"
+
 namespace eng::gfx
 {
 
@@ -110,20 +112,17 @@ const quad * renderer::draw_quads (cv::Mat &frame, const camera &cam, const std:
     std::vector <render_item> items;
     items.reserve (quads.size ());
 
-    for (const quad *q : quads)
-    {
-        if (!q) continue;
-
+    auto push_item = [&](const quad* q){
         cv::Mat src_bgr, src_mask;
         prepare_source (*q, src_bgr, src_mask);
-        if (src_bgr.empty () || src_mask.empty ()) continue;
+        if (src_bgr.empty () || src_mask.empty ()) return;
 
         mat4 vm = mat4::mul (view, q->model);
         vec3 p0c = to_camera (vm, q->local[0]);
         vec3 p1c = to_camera (vm, q->local[1]);
         vec3 p2c = to_camera (vm, q->local[2]);
         float nz = face_normal_z_cam (p0c, p1c, p2c);
-        if (nz >= 0.f) continue;
+        if (nz >= 0.f) return;
 
         std::array <cv::Point2f, 4> dst{};
         std::array <float, 4> z{};
@@ -141,7 +140,8 @@ const quad * renderer::draw_quads (cv::Mat &frame, const camera &cam, const std:
             }
         }
 
-        if (!ok) continue;
+        if (!ok) return;
+
         render_item item;
         item.dst = dst;
         item.src_bgr = std::move (src_bgr);
@@ -149,6 +149,36 @@ const quad * renderer::draw_quads (cv::Mat &frame, const camera &cam, const std:
         item.zavg = zsum_cam / 4.f;
         item.q = q;
         items.emplace_back (std::move (item));
+    };
+
+
+
+    for (const quad *q : quads)
+    {
+        if (!q) continue;
+
+        const float q_size_x = world_size_x (*q);
+        const float q_size_y = world_size_y (*q);
+        const float S = q_size_x * q_size_y;
+        bool should_tessellate = S >= 4 * 4;
+
+        if (!should_tessellate) {
+            push_item (q);
+        } else {
+            const int N = 4;
+
+            for (int i = 0; i < N; i++)
+            {
+                for (int j = 0; j < N; j++)
+                {
+                    float s0 = i * (1.f / N), s1 = (i + 1) * (1.f / N);
+                    float t0 = j * (1.f / N), t1 = (j + 1) * (1.f / N);
+
+                    quad sub = make_subquad (*q, s0,t0, s1,t1);
+                    push_item(&sub);
+                }
+            }
+        }
     }
 
     std::sort (items.begin (), items.end (), [] (const render_item & a, const render_item & b)

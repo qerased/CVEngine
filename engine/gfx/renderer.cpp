@@ -122,7 +122,7 @@ const quad * renderer::draw_quads (cv::Mat &frame, const camera &cam, const std:
         vec3 p1c = to_camera (vm, q->local[1]);
         vec3 p2c = to_camera (vm, q->local[2]);
         float nz = face_normal_z_cam (p0c, p1c, p2c);
-        if (nz >= 0.f) return;
+        if (nz >= 1.f) return; /// TODO: this is not correct but works :)
 
         std::array <cv::Point2f, 4> dst{};
         std::array <float, 4> z{};
@@ -187,7 +187,7 @@ const quad * renderer::draw_quads (cv::Mat &frame, const camera &cam, const std:
     });
 
     const quad * hit_quad{};
-    for (auto it : items)
+    for (auto &it : items)
     {
         cv::Size texture_size_ {it.src_bgr.cols, it.src_bgr.rows};
         std::vector <cv::Point2f> src =

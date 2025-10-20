@@ -19,11 +19,19 @@ class camera
     float yaw_ {0.f};
     float pitch_ {0.f};
 
+    float z_near_ {0.f};
+    float z_far_ {0.f};
+
 public:
     void set_perspective (float fov_y_deg, float aspect, float z_near, float z_far)
     {
         projection_ = mat4::perspective (fov_y_deg, aspect, z_near, z_far);
+        z_near_ = z_near;
+        z_far_ = z_far;
     }
+
+    float z_near () const { return z_near_; }
+    float z_far  () const { return z_far_;  }
 
     void set_pose (const vec3 & pos, float yaw_rad, float pitch_rad)
     {

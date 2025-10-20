@@ -11,8 +11,14 @@ public:
     void set_path (const eng::scene::rail_path & path) { path_ = path; }
     void start ()
     {
+        if (path_.empty ()) return;
+
         current_wp_ = 0;
         state_ = state::travel;
+        segment_t_ = 0.;
+
+        const auto & wp0 = path_[0];
+        cam_.set_pose (wp0.pos, wp0.yaw, wp0.pitch);
     }
 
     void update (float dt)
@@ -68,7 +74,9 @@ private:
             return v1 * (1.f - t) + v2 * t;
         };
 
-        eng::core::math::vec3 p = path_.interpolate_pos (current_wp_, current_wp_ + 1, segment_t_);
+        eng::core::math::vec3 p {interpolate (wp0.pos.x, wp1.pos.x, segment_t_),
+                                interpolate (wp0.pos.y, wp1.pos.y, segment_t_),
+                                interpolate (wp0.pos.z, wp1.pos.z, segment_t_)};
         float yaw = interpolate (wp0.yaw, wp1.yaw, segment_t_);
         float pitch = interpolate (wp0.pitch, wp1.pitch, segment_t_);
         cam_.set_pose (p, yaw, pitch);

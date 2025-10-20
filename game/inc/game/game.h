@@ -1,6 +1,7 @@
 #ifndef GAME_H
 #define GAME_H
 
+#include "game_director.h"
 #include "game/HUD.h"
 #include "entities/billboard.h"
 
@@ -34,6 +35,7 @@ class game_t
     std::unique_ptr<renderer> renderer_ {nullptr};
 
     eng::scene::scene scene_;
+    std::unique_ptr<game_director> director_ {nullptr};
 
     quad quad_;
     quad floor_;
@@ -54,6 +56,7 @@ class game_t
     void load_textures ();
     void init_scene ();
     void setup_camera ();
+    void init_director ();
 public:
     void init   (window_t & window);
     void render (cv::Mat & frame, float fps, input_system & input);

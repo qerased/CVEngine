@@ -11,6 +11,7 @@ void game_t::init (window_t & window)
     screen_ = window.size ();
 
     setup_camera ();
+    init_director ();
 
     texture_manager_ = std::make_shared<eng::gfx::texture_manager> ();
     load_textures ();
@@ -19,6 +20,23 @@ void game_t::init (window_t & window)
     hud_.init_hud (texture_manager_);
     renderer_ = std::make_unique<renderer> (screen_);
 }
+
+void game_t::init_director()
+{
+    director_ = std::make_unique<game_director> (camera_);
+
+    eng::scene::rail_path path;
+    path.add ({eng::core::math::vec3{0.f, 1.f, 3.f},
+        0.f, 0.f, 1.0f, 1.0f});
+    path.add ({eng::core::math::vec3{0.f, 1.f, 0.f},
+        0.f, 0.f, 1.0f, 2.0f });
+    path.add ({eng::core::math::vec3{0.f, 1.f, -3.f},
+        -M_PI / 2., 0.f, 1.0f, 2.0f });
+
+    director_->set_path (path);
+    director_->start ();
+}
+
 
 void game_t::load_textures ()
 {
@@ -145,7 +163,7 @@ void game_t::update (float dt, input_system & input)
 
     cam_pos += v * move_speed_ * dt;
 
-    camera_.set_pose (cam_pos, cam_yaw_, cam_pitch_);
+    // camera_.set_pose (cam_pos, cam_yaw_, cam_pitch_);
 
     /*
     cube_angle_ += dt * 0.8f;
@@ -162,6 +180,7 @@ void game_t::update (float dt, input_system & input)
 
     eng::scene::update_context context {dt, &input, &camera_, texture_manager_.get ()};
     scene_.update (context);
+    director_->update (dt);
 }
 
 

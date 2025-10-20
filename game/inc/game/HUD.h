@@ -20,10 +20,6 @@ public:
 
     void draw_debug_hud (cv::Mat &frame, float fps, input_system & input);
     void draw_game_hud (cv::Mat & frame, input_system & input, bool shooting = false);
-
-    void draw_axes_gizmo (cv::Mat & frame, const cv::Size & screen,
-                          const eng::gfx::camera & cam,
-                          int size_px = 90, int margin = 12);
 };
 
 #endif // HUD_H

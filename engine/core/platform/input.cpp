@@ -75,6 +75,7 @@ namespace eng::core::platform
             case 'a': case 'A': return Key::A;
             case 's': case 'S': return Key::S;
             case 'd': case 'D': return Key::D;
+            case 'r': case 'R': return Key::R;
             default: return Key::Unknown;
         }
     }

@@ -132,6 +132,12 @@ void game_t::update (float dt, input_system & input)
     camera_.set_pose (cam_pos, cam_yaw_, cam_pitch_);
 #endif
 
+    if (input.is_down (eng::core::platform::Key::R))
+    {
+        load_scene ();
+        return;
+    }
+
     for (auto & u : scene_.get_entities ()) {
         auto * enemy = dynamic_cast<enemy_entity*> (u.get ());
         if (!enemy) continue;

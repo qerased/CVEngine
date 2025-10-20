@@ -9,7 +9,7 @@ namespace eng::core::platform
     enum class Key
     {
         Unknown = 0,
-        W, A, S, D,
+        W, A, S, D, R,
         Esc
     };
 

@@ -13,6 +13,8 @@ public:
 
     void add_encounter (std::shared_ptr<encounter> e) { encounters_.push_back (std::move (e)); }
 
+    void clear () { encounters_.clear (); }
+
     void start ()
     {
         if (path_.empty ()) return;
@@ -94,7 +96,7 @@ private:
 
         bool all_cleared = true;
         for (auto & e : encounters_)
-            if (!e->is_cleared ())
+            if (!e->is_cleared () && e->is_active ())
             {
                 all_cleared = false;
                 break;

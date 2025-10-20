@@ -12,6 +12,7 @@ struct simple_quad : public eng::scene::entity
         entity (std::move (name), mat, transform_arg)
     {
         quad_ = gfx::quad::make (transform_.scale.x, transform_.scale.y, mat.texture_);
+        quad_.model = transform_.model_matrix ();
     };
 
     void update (update_context & context) override {};

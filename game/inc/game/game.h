@@ -42,7 +42,7 @@ class game_t
     int score_{0};
 
     void setup_camera ();
-    void init_director ();
+    void load_scene ();
 public:
     void init   (window_t & window);
     void render (cv::Mat & frame, float fps, input_system & input);

@@ -1,0 +1,14 @@
+# --- Waypoints ---
+wp  x=0   y=1.0  z=3.0  yaw=0    pitch=0  speed=1.2  hold=1.0
+wp  x=1.0 y=1.0  z=1.0  yaw=0.5  pitch=0  speed=1.0  hold=1.0
+wp  x=0   y=1.0  z=-2   yaw=0    pitch=0  speed=1.0  hold=1.2
+
+# --- Enemies ---
+# enemy  x=-1.2 y=0.8  z=-3.2  at=1  w=0.9  h=1.6
+# enemy  x=0.0  y=0.8  z=-3.6  at=1  w=0.9  h=1.6
+# enemy  x=1.4  y=0.8  z=-3.0  at=2  w=0.9  h=1.6
+
+# --- Geometry ---
+quad x=0  y=0   z=0   sx=12  sy=12  axis=xz  yaw=0  tex=Bricks.jpg
+quad x=-3 y=0   z=0   sx=6   sy=3   axis=yz  yaw=0  tex=Planks.jpg
+quad x=3  y=0   z=0   sx=6   sy=3   axis=yz  yaw=0  tex=Quartz.png

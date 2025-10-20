@@ -26,6 +26,8 @@ struct scene
     void gather (std::vector<const gfx::quad *> & quads) const;
     void gather_with_owners (std::vector<std::pair<const gfx::quad *, entity *>> & out) const;
 
+    void clear () { entities.clear (); }
+
     const std::vector<std::unique_ptr<entity>> & get_entities () const { return entities; }
 
 private:

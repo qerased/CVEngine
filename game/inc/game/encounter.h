@@ -9,7 +9,8 @@ struct encounter
 
     encounter (std::string name) : name_ (std::move (name)) {}
 
-    void add_enemy (std::shared_ptr<enemy_entity> e)
+    /// TODO: i don't like to use simple pointers here
+    void add_enemy (enemy_entity * e)
     {
         enemies_.push_back (e);
     }
@@ -46,7 +47,7 @@ struct encounter
 
 private:
     std::string name_;
-    std::vector<std::shared_ptr<enemy_entity>> enemies_;
+    std::vector<enemy_entity*> enemies_;
     bool active_{false};
     bool cleared_{false};
 };

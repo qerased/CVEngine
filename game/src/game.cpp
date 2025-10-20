@@ -3,33 +3,38 @@
 #include "core/math/mat4.h"
 #include "core/math/vec3.h"
 #include "debug/debug_draw.h"
+#include "level_loader/level_loader.h"
+
+#define ENABLE_MOVEMENT 1
 
 void game_t::init (window_t & window)
 {
     screen_ = window.size ();
+    director_ = std::make_unique<game_director> (camera_);
+    texture_manager_ = std::make_shared<eng::gfx::texture_manager> ();
+    renderer_ = std::make_unique<renderer> (screen_);
 
     setup_camera ();
-    init_director ();
-
-    texture_manager_ = std::make_shared<eng::gfx::texture_manager> ();
+    load_scene ();
 
     hud_.init_hud (texture_manager_);
-    renderer_ = std::make_unique<renderer> (screen_);
 }
 
-void game_t::init_director()
+void game_t::load_scene()
 {
-    director_ = std::make_unique<game_director> (camera_);
+    scene_.clear ();
+    director_->clear ();
 
-    eng::scene::rail_path path;
-    path.add ({eng::core::math::vec3{0.f, 1.f, 3.f},
-        0.f, 0.f, 1.0f, 1.0f});
-    path.add ({eng::core::math::vec3{0.f, 1.f, 0.f},
-        0.f, 0.f, 1.0f, 2.0f });
-    path.add ({eng::core::math::vec3{0.f, 1.f, -3.f},
-        -M_PI / 2., 0.f, 1.0f, 2.0f });
+    level_data data = level_loader::load (
+        std::string (RES_DIR) + "levels/demo.level",texture_manager_);
 
-    director_->set_path (path);
+    for (auto & e : data.geometry_)
+        scene_.add (std::move (e));
+
+    director_->set_path (data.path_);
+    for (auto & e : data.encounters_)
+        director_->add_encounter (std::move (e));
+
     director_->start ();
 }
 
@@ -101,7 +106,7 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
 void game_t::update (float dt, input_system & input)
 {
     /// it is disabled because we use director to move camera
-    /*
+#if ENABLE_MOVEMENT == 1
     if (input.rmb_down ())
     {
         cv::Point d = input.mouse_delta ();
@@ -125,7 +130,7 @@ void game_t::update (float dt, input_system & input)
     cam_pos += v * move_speed_ * dt;
 
     camera_.set_pose (cam_pos, cam_yaw_, cam_pitch_);
-    */
+#endif
 
     for (auto & u : scene_.get_entities ()) {
         auto * enemy = dynamic_cast<enemy_entity*> (u.get ());

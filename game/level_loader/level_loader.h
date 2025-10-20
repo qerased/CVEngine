@@ -111,7 +111,7 @@ struct level_loader
 
                 std::string tex = kv_helper::gets (kv, "tex", "Bricks.jpg");
                 eng::gfx::material mat =
-                    eng::gfx::material::single (texture_manager->load (tex));
+                    eng::gfx::material::single (texture_manager->load (std::string (RES_DIR) + tex));
 
                 auto ent =
                     eng::scene::entity::make<eng::scene::simple_quad> ("quad", mat, tr);
@@ -138,8 +138,9 @@ struct level_loader
                 eng::core::math::vec3 {e.w, e.h, 1.}
             };
 
-            auto ent = std::make_shared<enemy_entity> ("enemy", def_mat, tr);
-            data.encounters_[wp_i]->add_enemy (ent);
+            auto enemy = eng::scene::entity::make<enemy_entity> ("enemy", def_mat, tr);
+            data.encounters_[wp_i]->add_enemy (enemy.get ());
+            data.geometry_.push_back (std::move (enemy)); /// TODO: i dont like it
         }
 
         return data;

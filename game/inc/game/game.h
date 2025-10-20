@@ -3,7 +3,6 @@
 
 #include "game_director.h"
 #include "game/HUD.h"
-#include "entities/billboard.h"
 
 #include "platform/window.h"
 #include "platform/input.h"
@@ -22,8 +21,6 @@ class game_t
     using camera = eng::gfx::camera;
     using renderer = eng::gfx::renderer;
     using quad = eng::gfx::quad;
-    using cube = eng::scene::cube;
-    using billboard = eng::scene::billboard;
 
     cv::Size screen_ {1280, 720};
     HUD hud_;
@@ -37,24 +34,13 @@ class game_t
     eng::scene::scene scene_;
     std::unique_ptr<game_director> director_ {nullptr};
 
-    quad quad_;
-    quad floor_;
-    std::unique_ptr<cube> cube_; float cube_angle_ {};
-
     std::shared_ptr<eng::gfx::texture_manager> texture_manager_;
-    std::shared_ptr<texture> bricks_;
-    std::shared_ptr<texture> planks_;
-    std::shared_ptr<texture> base_enemy_;
-    eng::gfx::material mat_bricks_, mat_planks_, mat_base_enemy;
 
     float mouse_sensitivity_{0.0025f};
     float move_speed_{2.5f};
 
     int score_{0};
 
-    void draw_centered_sprite (cv::Mat & frame, const texture & texture, float scale = 1.);
-    void load_textures ();
-    void init_scene ();
     void setup_camera ();
     void init_director ();
 public:

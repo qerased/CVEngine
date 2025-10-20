@@ -1,10 +1,8 @@
 #include "game/game.h"
 
-#include "gfx/gfx_helper.h"
 #include "core/math/mat4.h"
 #include "core/math/vec3.h"
 #include "debug/debug_draw.h"
-#include "game/enemy.h"
 
 void game_t::init (window_t & window)
 {
@@ -14,8 +12,6 @@ void game_t::init (window_t & window)
     init_director ();
 
     texture_manager_ = std::make_shared<eng::gfx::texture_manager> ();
-    load_textures ();
-    init_scene ();
 
     hud_.init_hud (texture_manager_);
     renderer_ = std::make_unique<renderer> (screen_);
@@ -35,36 +31,6 @@ void game_t::init_director()
 
     director_->set_path (path);
     director_->start ();
-}
-
-
-void game_t::load_textures ()
-{
-    bricks_ = texture_manager_->load (std::string (RES_DIR) + "Bricks.jpg");
-    planks_ = texture_manager_->load (std::string (RES_DIR) + "Planks.jpg");
-    base_enemy_ = texture_manager_->load (std::string (RES_DIR) + "base_enemy.png");
-
-    mat_bricks_ = eng::gfx::material::single (bricks_);
-    mat_planks_ = eng::gfx::material::tiled  (planks_, 2, 2);
-    mat_base_enemy = eng::gfx::material::single (base_enemy_);
-}
-
-void game_t::init_scene ()
-{
-    std::vector<eng::core::math::vec3> spawns =
-    {
-        eng::core::math::vec3{-2.5f, 0.0f, -3.5f},
-        eng::core::math::vec3{ 0.0f, 0.0f, -4.2f},
-        eng::core::math::vec3{ 3.0f, 0.0f, -3.2f}
-    };
-
-    for (int i = 0; i < 3; i++)
-    {
-        eng::scene::transform tr;
-        tr.position = spawns[i];
-        tr.scale = eng::core::math::vec3 (1.f, 1.4f, 1.f);
-        scene_.emplace<enemy_entity> ("enemy", mat_base_enemy, tr);
-    }
 }
 
 void game_t::setup_camera ()
@@ -88,11 +54,6 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
     eng::debug::debug_draw::show_grid_y (frame, screen_, camera_, 0);
     ///
 
-    /*
-    if (bricks_ && bricks_->valid ())
-        draw_centered_sprite (frame, *bricks_, 0.3);
-    */
-
     if (!renderer_)
         return;
 
@@ -104,8 +65,6 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
 
     std::vector<std::pair <const quad *, eng::scene::entity *>> pairs;
     scene_.gather_with_owners (pairs);
-    const auto it = std::find_if (pairs.begin (), pairs.end (),
-        [hit_quad](const std::pair <const quad *, const eng::scene::entity *> &p){ return hit_quad == p.first; });
 
     for (const auto & p : pairs)
     {
@@ -141,6 +100,8 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
 
 void game_t::update (float dt, input_system & input)
 {
+    /// it is disabled because we use director to move camera
+    /*
     if (input.rmb_down ())
     {
         cv::Point d = input.mouse_delta ();
@@ -163,13 +124,7 @@ void game_t::update (float dt, input_system & input)
 
     cam_pos += v * move_speed_ * dt;
 
-    // camera_.set_pose (cam_pos, cam_yaw_, cam_pitch_);
-
-    /*
-    cube_angle_ += dt * 0.8f;
-    cube_->set_world (eng::core::math::mat4::mul (
-        eng::core::math::mat4::translate (eng::core::math::vec3{0.f, 0.f, 0.f}),
-        eng::core::math::mat4::rotateX (cube_angle_)));
+    camera_.set_pose (cam_pos, cam_yaw_, cam_pitch_);
     */
 
     for (auto & u : scene_.get_entities ()) {
@@ -181,20 +136,4 @@ void game_t::update (float dt, input_system & input)
     eng::scene::update_context context {dt, &input, &camera_, texture_manager_.get ()};
     scene_.update (context);
     director_->update (dt);
-}
-
-
-
-void game_t::draw_centered_sprite (cv::Mat & frame, const texture & texture, float scale)
-{
-    int tw = static_cast<int> (texture.width () * scale);
-    int th = static_cast<int> (texture.height () * scale);
-
-    tw = std::max (1, tw);
-    th = std::max (1, th);
-
-    int x = frame.cols / 2 - tw / 2;
-    int y = frame.rows / 2 - th / 2;
-
-    eng::gfx::blit_with_alpha (frame, texture.mat (), cv::Rect (x, y, tw, th));
 }

@@ -5,7 +5,7 @@
 #include "debug/debug_draw.h"
 #include "level_loader/level_loader.h"
 
-#define ENABLE_MOVEMENT 1
+#define ENABLE_MOVEMENT 0
 
 void game_t::init (window_t & window)
 {
@@ -55,7 +55,6 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
     frame.setTo (cv::Scalar (30, 30, 30));
 
     /// gizmo debug
-    eng::debug::debug_draw::draw_axes_gizmo (frame, screen_, camera_);
     eng::debug::debug_draw::show_grid_y (frame, screen_, camera_, 0);
     ///
 
@@ -101,6 +100,9 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
     /// TODO: update shooting critera here
     hud_.draw_game_hud (frame, input, input.lmb_down ());
     hud_.draw_debug_hud (frame, fps, input);
+
+
+    eng::debug::debug_draw::draw_axes_gizmo (frame, screen_, camera_);
 }
 
 void game_t::update (float dt, input_system & input)

@@ -62,7 +62,13 @@ private:
         const auto & wp0 = path_[current_wp_];
         const auto & wp1 = path_[current_wp_ + 1];
 
-        float dist = (wp1.pos - wp0.pos).length ();
+        float pos_d = (wp1.pos - wp0.pos).length ();
+
+        const float T = 3.f;
+        float yaw_d = std::fabs (wp1.yaw - wp0.yaw) * T;
+        float pitch_d = std::fabs (wp1.pitch - wp0.pitch) * T;
+
+        float dist = std::max (pos_d, std::max (yaw_d, pitch_d));
         float time = dist / wp1.speed;
         segment_t_ += dt / time;
         if (segment_t_ >= 1.f)

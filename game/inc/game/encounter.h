@@ -12,6 +12,7 @@ struct encounter
     /// TODO: i don't like to use simple pointers here
     void add_enemy (enemy_entity * e)
     {
+        e->set_active (false);
         enemies_.push_back (e);
     }
 

@@ -36,6 +36,14 @@ struct level_loader
             return data;
         }
 
+        struct pending_enemy
+        {
+            int at{-1};
+            eng::core::math::vec3 pos{0, 0, 0};
+            float w{1.f}, h{1.f};
+        };
+        std::vector<pending_enemy> enemies;
+
         std::string line;
         while (std::getline (f, line))
         {
@@ -62,7 +70,45 @@ struct level_loader
                 w.speed = kv_helper::getf (kv, "speed", 1.f);
                 w.hold_time = kv_helper::getf (kv, "hold_time", 0.1f);
                 data.path_.add (w);
+            } else if (cmd == "enemy")
+            {
+                KV kv = kv_helper::parse_kv (ss);
+                pending_enemy e;
+                e.pos = eng::core::math::vec3{
+                    kv_helper::getf (kv, "x", 0),
+                    kv_helper::getf (kv, "y", 0),
+                    kv_helper::getf (kv, "z", 0)
+                };
+
+                e.w = kv_helper::getf (kv, "w", 1);
+                e.h = kv_helper::getf (kv, "h", 1);
+                e.at = kv_helper::getf (kv, "at", 1);
+
+                enemies.push_back (e);
             }
+        }
+
+        std::shared_ptr<eng::gfx::texture> def_tex = texture_manager->load (std::string (RES_DIR) + "base_enemy.png");
+        eng::gfx::material def_mat = eng::gfx::material::single (def_tex);
+
+        data.encounters_.resize (std::max (1, data.path_.count ()));
+        for (auto & e : data.encounters_)
+            if (!e) e = std::make_shared<encounter>("");
+
+        for (auto & e : enemies)
+        {
+            int wp_i = e.at;
+            if (wp_i < 0 || wp_i >= data.path_.count ())
+                wp_i = data.path_.count () - 1;
+
+            eng::scene::transform tr = {
+                e.pos,
+                eng::core::math::vec3 {}, /// it is billboard so it will be always rotated
+                eng::core::math::vec3 {e.w, e.h, 1.}
+            };
+
+            auto ent = std::make_shared<enemy_entity> ("enemy", def_mat, tr);
+            data.encounters_[wp_i]->add_enemy (ent);
         }
 
         return data;

@@ -1,5 +1,6 @@
 #ifndef GAME_DIRECTOR_H
 #define GAME_DIRECTOR_H
+#include "encounter.h"
 #include "gfx/camera.h"
 #include "scene/rail_path.h"
 
@@ -9,6 +10,9 @@ public:
     explicit game_director (eng::gfx::camera & camera) : cam_ (camera) {}
 
     void set_path (const eng::scene::rail_path & path) { path_ = path; }
+
+    void add_encounter (std::shared_ptr<encounter> e) { encounters_.push_back (std::move (e)); }
+
     void start ()
     {
         if (path_.empty ()) return;
@@ -40,6 +44,7 @@ private:
 
     eng::gfx::camera & cam_;
     eng::scene::rail_path path_;
+    std::vector<std::shared_ptr<encounter>> encounters_;
 
     int current_wp_{0};
     state state_;
@@ -64,7 +69,7 @@ private:
             current_wp_++;
             segment_t_ = 0.f;
             hold_timer_ = wp1.hold_time;
-            /// trigger encounter here
+            trigger_encounter (current_wp_);
             state_ = state::encounter;
             return;
         }
@@ -84,14 +89,36 @@ private:
 
     void encounter_step (float dt)
     {
-        state_ = state::wait;
-        hold_timer_ = path_[current_wp_].hold_time;
+        for (auto & e : encounters_)
+           e->update ();
+
+        bool all_cleared = true;
+        for (auto & e : encounters_)
+            if (!e->is_cleared ())
+            {
+                all_cleared = false;
+                break;
+            }
+
+        if (all_cleared)
+        {
+            state_ = state::wait;
+            hold_timer_ = path_[current_wp_].hold_time;
+        }
     }
 
     void wait_step (float dt)
     {
         hold_timer_ -= dt;
         if (hold_timer_ <= 0.f) state_ = state::travel;
+    }
+
+    void trigger_encounter (int index)
+    {
+        if (index >= static_cast<int> (encounters_.size ()))
+            return;
+
+        encounters_[index]->start ();
     }
 };
 

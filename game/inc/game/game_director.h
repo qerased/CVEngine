@@ -76,7 +76,8 @@ private:
 
     void encounter_step (float dt)
     {
-
+        state_ = state::wait;
+        hold_timer_ = path_[current_wp_].hold_time;
     }
 
     void wait_step (float dt)

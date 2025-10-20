@@ -81,7 +81,8 @@ private:
 
     void wait_step (float dt)
     {
-
+        hold_timer_ -= dt;
+        if (hold_timer_ <= 0.f) state_ = state::travel;
     }
 };
 

@@ -98,12 +98,13 @@ struct level_loader
                 };
 
                 float yaw = kv_helper::getf (kv, "yaw", 0);
+                float pitch = kv_helper::getf (kv, "pitch", 0);
                 std::string axis = kv_helper::gets (kv, "axis", "xy");
                 eng::core::math::vec3 rotation
                 {
                     axis == "xz" ? -static_cast<float> (M_PI) / 2.f : 0.f,
-                    yaw,
-                    axis == "yz" ? +static_cast<float> (M_PI) / 2.f : 0.f,
+                    yaw + (axis == "yz" ? +static_cast<float> (M_PI) / 2.f : 0.f),
+                    pitch,
                 };
 
                 eng::scene::transform tr {pos, rotation, scale};

@@ -39,10 +39,39 @@ private:
     state state_;
     float timer_{0.f};
     float hold_timer_{0.f};
+    float segment_t_ {0.f};
 
     void travel_step (float dt)
     {
+        if (current_wp_ >= path_.count () - 1)
+            return;
 
+        const auto & wp0 = path_[current_wp_];
+        const auto & wp1 = path_[current_wp_ + 1];
+
+        float dist = (wp1.pos - wp0.pos).length ();
+        float time = dist / wp1.speed;
+        segment_t_ += dt / time;
+        if (segment_t_ >= 1.f)
+        {
+            cam_.set_pose (wp1.pos, wp1.yaw, wp1.pitch);
+            current_wp_++;
+            segment_t_ = 0.f;
+            hold_timer_ = wp1.hold_time;
+            /// trigger encounter here
+            state_ = state::encounter;
+            return;
+        }
+
+        auto interpolate = [](float v1, float v2, float t)
+        {
+            return v1 * (1.f - t) + v2 * t;
+        };
+
+        eng::core::math::vec3 p = path_.interpolate_pos (current_wp_, current_wp_ + 1, segment_t_);
+        float yaw = interpolate (wp0.yaw, wp1.yaw, segment_t_);
+        float pitch = interpolate (wp0.pitch, wp1.pitch, segment_t_);
+        cam_.set_pose (p, yaw, pitch);
     }
 
     void encounter_step (float dt)

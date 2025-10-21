@@ -7,6 +7,46 @@
 namespace eng::gfx
 {
 
+struct camera_shake
+{
+    float amplitude{0.f};
+    float frequency{15.f};
+    float duration{0.f};
+    float time_left{0.f};
+    core::math::vec3 offset{0,0,0};
+
+    void trigger (float amp, float dur, float freq = 15.f)
+    {
+        if (time_left > 0.f) return;
+
+        amplitude = amp;
+        duration = dur;
+        frequency = freq;
+        time_left = dur;
+    }
+
+    void update (float dt)
+    {
+        if (time_left <= 0.f)
+        {
+            offset = core::math::vec3{0, 0, 0};
+            return;
+        }
+
+        time_left -= dt;
+        float t = duration - time_left;
+        float decay = time_left / duration;
+
+        float x = std::sin(t * frequency * M_PI * 2);
+        float y = std::cos(t * frequency * M_PI * 2 * 0.7f);
+        float z = std::sin(t * frequency * M_PI * 2 * 0.45f);
+
+        offset = core::math::vec3(x, y, z) * amplitude * decay;
+    }
+
+    bool active() const { return time_left > 0.f; }
+};
+
 class camera
 {
     using mat4 = core::math::mat4;
@@ -23,6 +63,8 @@ class camera
     float z_far_ {0.f};
 
 public:
+    camera_shake shake_;
+
     void set_perspective (float fov_y_deg, float aspect, float z_near, float z_far)
     {
         projection_ = mat4::perspective (fov_y_deg, aspect, z_near, z_far);

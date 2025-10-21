@@ -98,8 +98,11 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
         }
     }
 
-    /// TODO: update shooting critera here
-    hud_.draw_game_hud (frame, input, input.lmb_down ());
+    bool is_shooting = input.lmb_down ();
+    if (is_shooting)
+        camera_.shake_.trigger (0.05f, 0.2f, 69);
+
+    hud_.draw_game_hud (frame, input, is_shooting);
     hud_.draw_debug_hud (frame, fps, input);
     hud_.draw_score (frame, score_);
 
@@ -152,5 +155,5 @@ void game_t::update (float dt, input_system & input)
 
     eng::scene::update_context context {dt, &input, &camera_, texture_manager_.get ()};
     scene_.update (context);
-    director_->update (dt);
+    director_->update (context);
 }

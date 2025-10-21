@@ -27,8 +27,10 @@ public:
         cam_.set_pose (wp0.pos, wp0.yaw, wp0.pitch);
     }
 
-    void update (float dt)
+    void update (const eng::scene::update_context & context)
     {
+        const float dt = context.dt;
+
         if (path_.empty ()) return;
         timer_ += dt;
 
@@ -38,6 +40,9 @@ public:
             case state::encounter: encounter_step (dt); break;
             case state::wait:      wait_step (dt); break;
         }
+
+        cam_.shake_.update (dt);
+        cam_.set_pose (cam_.pos () + cam_.shake_.offset, cam_.yaw (), cam_.pitch());
     }
 
 

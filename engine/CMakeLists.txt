@@ -8,7 +8,8 @@ SET (ENGINE_SOURCES
     gfx/texture_manager.cpp
     gfx/renderer.cpp
     scene/entities/cube.cpp
-    scene/scene.cpp)
+    scene/scene.cpp
+    ui/button.cpp)
 
 SET (ENGINE_HEADERS
     core/math/math_commons.h
@@ -28,7 +29,8 @@ SET (ENGINE_HEADERS
     scene/inc/scene/entity.h
     scene/inc/scene/update_context.h
     scene/inc/scene/scene.h
-    scene/inc/scene/rail_path.h)
+    scene/inc/scene/rail_path.h
+    ui/button.h)
 
 add_library (CVEngine STATIC
     ${ENGINE_SOURCES}

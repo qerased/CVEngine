@@ -26,6 +26,8 @@ void game_t::load_scene (std::string scene_path)
     scene_.clear ();
     director_->clear ();
 
+    current_level_path_ = scene_path;
+
     level_data data = level_loader::load (
         std::string (RES_DIR) + scene_path,texture_manager_);
 
@@ -76,6 +78,11 @@ void game_t::setup_camera ()
 void game_t::render (cv::Mat & frame, float fps, input_system & input)
 {
     frame.setTo (cv::Scalar (30, 30, 30));
+
+    if (mode_ == game_mode::results)
+    {
+        hud_.draw_results (frame, current_level_path_, score_);
+    }
 
     menu_.draw (frame);
 
@@ -156,6 +163,28 @@ void game_t::update (float dt, input_system & input)
     if (mode_ == game_mode::menu)
         menu_.update (input);
 
+    if (input.is_pressed (eng::core::platform::Key::R))
+    {
+        load_scene (pending_level_path_);
+        return;
+    }
+
+    if (input.is_pressed (eng::core::platform::Key::Esc))
+    {
+        load_scene ("levels/menu.level");
+        return;
+    }
+
+    if (mode_ == game_mode::results)
+    {
+        results_t_ += dt;
+        if (results_t_ >= results_wait_time_)
+        {
+            load_scene ("levels/menu.level");
+            return;
+        }
+    }
+
     if (mode_ != game_mode::playing)
         return;
 
@@ -186,18 +215,6 @@ void game_t::update (float dt, input_system & input)
     camera_.set_pose (cam_pos, cam_yaw_, cam_pitch_);
 #endif
 
-    if (input.is_pressed (eng::core::platform::Key::R))
-    {
-        load_scene (pending_level_path_);
-        return;
-    }
-
-    if (input.is_pressed (eng::core::platform::Key::Esc))
-    {
-        load_scene ("levels/menu.level");
-        return;
-    }
-
     for (auto & u : scene_.get_entities ()) {
         auto * enemy = dynamic_cast<enemy_entity*> (u.get ());
         if (!enemy) continue;
@@ -209,4 +226,10 @@ void game_t::update (float dt, input_system & input)
     eng::scene::update_context context {dt, &input, &camera_, texture_manager_.get ()};
     scene_.update (context);
     director_->update (context);
+
+    if (director_->is_finished ())
+    {
+        mode_ = game_mode::results;
+        results_t_ = 0.f;
+    }
 }

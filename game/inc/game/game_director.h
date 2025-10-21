@@ -39,15 +39,17 @@ public:
             case state::travel:    travel_step (dt); break;
             case state::encounter: encounter_step (dt); break;
             case state::wait:      wait_step (dt); break;
+            case state::finished:  break;
         }
 
         cam_.shake_.update (dt);
         cam_.set_pose (cam_.pos () + cam_.shake_.offset, cam_.yaw (), cam_.pitch());
     }
 
+    bool is_finished () const { return state_ == state::finished; }
 
 private:
-    enum class state {travel, encounter, wait};
+    enum class state {travel, encounter, wait, finished};
 
     eng::gfx::camera & cam_;
     eng::scene::rail_path path_;
@@ -62,7 +64,10 @@ private:
     void travel_step (float dt)
     {
         if (current_wp_ >= path_.count () - 1)
+        {
+            state_ = state::finished;
             return;
+        }
 
         const auto & wp0 = path_[current_wp_];
         const auto & wp1 = path_[current_wp_ + 1];

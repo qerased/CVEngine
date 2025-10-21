@@ -95,3 +95,44 @@ void HUD::draw_score (cv::Mat &frame, int score)
     cv::putText (frame, text, origin, cv::FONT_HERSHEY_SIMPLEX, scale,
         cv::Scalar (30, 30, 30), thickness, cv::LINE_AA);
 }
+
+void HUD::draw_results (cv::Mat & frame, std::string level_name, int score)
+{
+    cv::Mat overlay;
+    frame.copyTo (overlay);
+    cv::rectangle (overlay, cv::Rect (0, 0, frame.cols, frame.rows),
+                  cv::Scalar (0, 0, 0), cv::FILLED);
+    cv::addWeighted (overlay, 0.5, frame, 0.5, 0.0, frame);
+
+    const double scale_title = 1.4;
+    const double scale_sub   = 1.0;
+    const int    thick       = 2;
+    const cv::Scalar col_title(255, 255, 255);
+    const cv::Scalar col_score(60, 200, 60);
+
+    const std::string title = "LEVEL COMPLETED!";
+    const std::string level = "Level: " + level_name;
+    char buf[64];
+    std::snprintf(buf, sizeof (buf), "Score: %06d", score);
+    const std::string score_str = buf;
+
+    int cx = frame.cols / 2;
+    int cy = frame.rows / 2;
+
+    auto draw_centered = [&] (const std::string &text, int y, double scale,
+                              const cv::Scalar &color)
+    {
+        int baseline = 0;
+        cv::Size sz = cv::getTextSize (text, cv::FONT_HERSHEY_SIMPLEX, scale, thick, &baseline);
+        cv::Point origin (cx - sz.width / 2, y + sz.height / 2);
+        cv::putText (frame, text, origin, cv::FONT_HERSHEY_SIMPLEX,
+                    scale, color, thick, cv::LINE_AA);
+    };
+
+    draw_centered (title, cy - 40, scale_title, col_title);
+    draw_centered (level, cy + 20, scale_sub, col_title);
+    draw_centered (score_str, cy + 80, scale_sub, col_score);
+
+    const std::string cont = "Press [ESC] to continue";
+    draw_centered (cont, frame.rows - 60, 0.6, cv::Scalar (180, 180, 180));
+}

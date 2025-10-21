@@ -14,7 +14,7 @@
 #include "scene/scene.h"
 #include "ui/menu.h"
 
-enum class game_mode { menu, playing, exit };
+enum class game_mode { menu, playing, results, exit };
 enum class pending_action { none, load_scene, exit};
 
 class game_t
@@ -50,6 +50,10 @@ class game_t
     bool want_to_exit_{false};
     pending_action paction_ {pending_action::none};
     std::string pending_level_path_ {"levels/menu.level"};
+    std::string current_level_path_ {"levels/menu.level"};
+
+    float results_t_ {0.};
+    float results_wait_time_ {1200.f};
 
     void setup_camera ();
     void load_scene (std::string scene_path = "levels/demo.level");

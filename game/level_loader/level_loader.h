@@ -9,12 +9,14 @@
 #include "gfx/texture_manager.h"
 #include "scene/rail_path.h"
 #include "scene/entities/simple_quad.h"
+#include "ui/button.h"
 
 struct level_data
 {
     std::vector<std::unique_ptr<eng::scene::entity>> geometry_;
     eng::scene::rail_path path_;
     std::vector<std::shared_ptr<encounter>> encounters_;
+    std::vector<eng::ui::button> buttons_;
 };
 
 struct level_loader
@@ -68,7 +70,8 @@ struct level_loader
                 w.speed = kv_helper::getf (kv, "speed", 1.f);
                 w.hold_time = kv_helper::getf (kv, "hold_time", 0.1f);
                 data.path_.add (w);
-            } else if (cmd == "enemy")
+            }
+            else if (cmd == "enemy")
             {
                 KV kv = kv_helper::parse_kv (ss);
                 pending_enemy e;
@@ -83,7 +86,8 @@ struct level_loader
                 e.at = kv_helper::getf (kv, "at", 1);
 
                 enemies.push_back (e);
-            } else if (cmd == "quad")
+            }
+            else if (cmd == "quad")
             {
                 KV kv = kv_helper::parse_kv (ss);
                 eng::core::math::vec3 pos {
@@ -117,6 +121,24 @@ struct level_loader
                 auto ent =
                     eng::scene::entity::make<eng::scene::simple_quad> ("quad", mat, tr);
                 data.geometry_.push_back (std::move (ent));
+            }
+            else if (cmd == "btn")
+            {
+                KV kv = kv_helper::parse_kv (ss);
+
+                int x = kv_helper::geti (kv, "x", 0);
+                int y = kv_helper::geti (kv, "y", 0);
+                int w = kv_helper::geti (kv, "w", 1);
+                int h = kv_helper::geti (kv, "h", 1);
+
+                std::string text = kv_helper::gets (kv, "text", "text");
+
+                eng::ui::button btn ({x, y, w, h}, text);
+
+                std::string action = kv_helper::gets (kv, "action", "quit");
+                btn.set_description (action);
+
+                data.buttons_.push_back (btn);
             }
         }
 

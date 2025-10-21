@@ -39,6 +39,11 @@ int main ()
         if (input_system.is_pressed (eng::core::platform::Key::Esc))
             running = false;
 
+        if (window.closed ())
+            running = false;
+
+        if (!running) break;
+
         timer.tick ();
 
         game.update (timer.dt (), input_system);

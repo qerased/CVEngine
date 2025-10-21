@@ -26,6 +26,8 @@ namespace eng::core::platform
         int poll_key (int delay_ms) const;
 
         cv::Size size () const;
+
+        bool closed () const;
     };
 }
 

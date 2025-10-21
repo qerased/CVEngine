@@ -45,6 +45,9 @@ void window::mouse_trigger (int event, int x, int y, int flags, void * userdata)
         self->mouse_callback_ (event, x, y, flags);
 }
 
-
+bool window::closed () const
+{
+    return cv::getWindowProperty (title_, cv::WND_PROP_VISIBLE) < 1;
+}
 
 }

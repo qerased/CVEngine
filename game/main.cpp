@@ -10,6 +10,7 @@
 int main ()
 {
     setenv("QT_LOGGING_RULES", "*=false", 1);
+    std::srand (std::time ({}));
 
     eng::core::platform::window window ("test window", 1280, 720);
 

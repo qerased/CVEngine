@@ -77,6 +77,29 @@ inline void blit_with_alpha (cv::Mat& frame, const cv::Mat& src, const cv::Rect&
     }
 }
 
+inline void blit_with_alpha_rot(cv::Mat& frame,
+                                const cv::Mat& src,
+                                const cv::Rect& dst_rect,
+                                float angle_deg)
+{
+    if (src.empty()) return;
+
+    cv::Point2f center(src.cols / 2.f, src.rows / 2.f);
+
+    cv::Mat rot = cv::getRotationMatrix2D(center, angle_deg, 1.0);
+
+    cv::Rect bbox = cv::RotatedRect(center, src.size(), angle_deg).boundingRect();
+
+    rot.at<double>(0,2) += bbox.width/2.0 - center.x;
+    rot.at<double>(1,2) += bbox.height/2.0 - center.y;
+
+    cv::Mat rotated;
+    cv::warpAffine(src, rotated, rot, bbox.size(),
+                   cv::INTER_LINEAR, cv::BORDER_TRANSPARENT);
+
+    blit_with_alpha(frame, rotated, dst_rect);
+}
+
 }
 
 #endif // GFX_HELPER_H

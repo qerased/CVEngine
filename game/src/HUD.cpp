@@ -26,9 +26,9 @@ void HUD::draw_game_hud (cv::Mat & frame, input_system & input, bool shooting)
     if (shooting)
     {
         const float mf_size = crosshair_size * mf_size_mult;
-        eng::gfx::blit_with_alpha (frame, muzzle_flash_->mat(),
+        eng::gfx::blit_with_alpha_rot (frame, muzzle_flash_->mat(),
             cv::Rect (input.mouse_pos ().x - mf_size / 2, input.mouse_pos ().y - mf_size / 2,
-                mf_size, mf_size));
+                mf_size, mf_size), rand () % 360);
     }
 }
 
@@ -42,6 +42,7 @@ void HUD::draw_debug_hud (cv::Mat &frame, float fps, input_system & input)
     cv::putText (frame, buf, {10, 25}, cv::FONT_HERSHEY_SIMPLEX,
         0.7, cv::Scalar(255, 255, 255), 2, cv::LINE_AA);
 
+    return;
     /// KEYS
     cv::Point base (10, frame.rows - 100);
     draw_key (frame, base + cv::Point(40, 0), "W", input.is_down (Key::W));
@@ -49,7 +50,7 @@ void HUD::draw_debug_hud (cv::Mat &frame, float fps, input_system & input)
     draw_key (frame, base + cv::Point(40, 40), "S", input.is_down (Key::S));
     draw_key (frame, base + cv::Point(80, 40), "D", input.is_down (Key::D));
 
-    // cv::drawMarker (frame, input.mouse_pos (), {255, 255, 255}, 12, 2, cv::LINE_AA);
+    cv::drawMarker (frame, input.mouse_pos (), {255, 255, 255}, 12, 2, cv::LINE_AA);
 }
 
 void HUD::draw_key (cv::Mat &frame, cv::Point pos, const char * label, bool is_down)

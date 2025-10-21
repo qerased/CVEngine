@@ -15,19 +15,24 @@ void game_t::init (window_t & window)
     renderer_ = std::make_unique<renderer> (screen_);
 
     setup_camera ();
-    load_scene ();
+    load_scene ("levels/menu.level");
 
     hud_.init_hud (texture_manager_);
 }
 
-void game_t::load_scene()
+void game_t::load_scene (std::string scene_path)
 {
     score_ = 0;
     scene_.clear ();
     director_->clear ();
 
     level_data data = level_loader::load (
-        std::string (RES_DIR) + "levels/demo.level",texture_manager_);
+        std::string (RES_DIR) + scene_path,texture_manager_);
+
+    if (data.is_menu_)
+        mode_ = game_mode::menu;
+    else
+        mode_ = game_mode::playing;
 
     for (auto & e : data.geometry_)
         scene_.add (std::move (e));
@@ -37,6 +42,23 @@ void game_t::load_scene()
         director_->add_encounter (std::move (e));
 
     director_->start ();
+
+    menu_.clear ();
+    for (auto & btn : data.buttons_)
+        menu_.add_btn (btn);
+
+    menu_.bind
+    (
+        [this](const std::string& path)
+        {
+            paction_ = pending_action::load_scene;
+            pending_level_path_ = path;
+        },
+        [this]()
+        {
+            paction_ = pending_action::exit;
+        }
+    );
 }
 
 void game_t::setup_camera ()
@@ -54,6 +76,11 @@ void game_t::setup_camera ()
 void game_t::render (cv::Mat & frame, float fps, input_system & input)
 {
     frame.setTo (cv::Scalar (30, 30, 30));
+
+    menu_.draw (frame);
+
+    if (mode_ != game_mode::playing)
+        return;
 
     /// gizmo debug
     eng::debug::debug_draw::show_grid_y (frame, screen_, camera_, 0);
@@ -112,6 +139,26 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
 
 void game_t::update (float dt, input_system & input)
 {
+    switch (paction_)
+    {
+        case pending_action::load_scene:
+            paction_ = pending_action::none;
+            load_scene(pending_level_path_);
+            break;
+        case pending_action::exit:
+            paction_ = pending_action::none;
+            want_to_exit_ = true;
+            break;
+        case pending_action::none:
+            break;
+    }
+
+    if (mode_ == game_mode::menu)
+        menu_.update (input);
+
+    if (mode_ != game_mode::playing)
+        return;
+
     /// it is disabled because we use director to move camera
 #if ENABLE_MOVEMENT == 1
     if (input.rmb_down ())
@@ -139,9 +186,15 @@ void game_t::update (float dt, input_system & input)
     camera_.set_pose (cam_pos, cam_yaw_, cam_pitch_);
 #endif
 
-    if (input.is_down (eng::core::platform::Key::R))
+    if (input.is_pressed (eng::core::platform::Key::R))
     {
-        load_scene ();
+        load_scene (pending_level_path_);
+        return;
+    }
+
+    if (input.is_pressed (eng::core::platform::Key::Esc))
+    {
+        load_scene ("levels/menu.level");
         return;
     }
 

@@ -27,6 +27,7 @@ struct button
     bool enabled () const { return enabled_; }
 
     void set_description (std::string v) { description_ = std::move (v); }
+    const std::string & description () const { return description_; }
 
 private:
     cv::Rect rect_;

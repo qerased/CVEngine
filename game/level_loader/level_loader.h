@@ -17,6 +17,7 @@ struct level_data
     eng::scene::rail_path path_;
     std::vector<std::shared_ptr<encounter>> encounters_;
     std::vector<eng::ui::button> buttons_;
+    bool is_menu_ {false};
 };
 
 struct level_loader
@@ -142,6 +143,11 @@ struct level_loader
                 btn.set_description (action);
 
                 data.buttons_.push_back (btn);
+            } else if (cmd == "mode")
+            {
+                KV kv = kv_helper::parse_kv (ss);
+                bool is_menu = kv_helper::geti (kv, "is_menu", 0);
+                data.is_menu_ = !!is_menu;
             }
         }
 

@@ -1,0 +1,5 @@
+# MAIN MENU
+mode is_menu=1
+btn x=360 y=160 w=420 h=60 text=LVL1 action=load:levels/demo.level
+btn x=360 y=240 w=420 h=60 text=LVL2 action=load:levels/demo.level
+btn x=360 y=360 w=420 h=60 text=EXIT action=quit

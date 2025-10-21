@@ -36,10 +36,10 @@ int main ()
         if (code >= 0)
             input_system.on_key (code);
 
-        if (input_system.is_pressed (eng::core::platform::Key::Esc))
+        if (window.closed ())
             running = false;
 
-        if (window.closed ())
+        if (game.want_to_exit ())
             running = false;
 
         if (!running) break;

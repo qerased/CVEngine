@@ -12,6 +12,10 @@
 #include "gfx/renderer.h"
 #include "gfx/texture_manager.h"
 #include "scene/scene.h"
+#include "ui/menu.h"
+
+enum class game_mode { menu, playing, exit };
+enum class pending_action { none, load_scene, exit};
 
 class game_t
 {
@@ -24,6 +28,9 @@ class game_t
 
     cv::Size screen_ {1280, 720};
     HUD hud_;
+
+    game_mode mode_ = game_mode::menu;
+    menu menu_;
 
     camera camera_;
     float cam_yaw_{0}, cam_pitch_{0};
@@ -40,13 +47,17 @@ class game_t
     float move_speed_{2.5f};
 
     int score_{0};
+    bool want_to_exit_{false};
+    pending_action paction_ {pending_action::none};
+    std::string pending_level_path_ {"levels/menu.level"};
 
     void setup_camera ();
-    void load_scene ();
+    void load_scene (std::string scene_path = "levels/demo.level");
 public:
     void init   (window_t & window);
     void render (cv::Mat & frame, float fps, input_system & input);
     void update (float dt, input_system & input);
+    bool want_to_exit () const { return want_to_exit_; }
 };
 
 #endif // GAME_H

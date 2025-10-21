@@ -131,9 +131,12 @@ struct level_loader
                 int w = kv_helper::geti (kv, "w", 1);
                 int h = kv_helper::geti (kv, "h", 1);
 
+                int act = kv_helper::geti (kv, "act", 1);
+
                 std::string text = kv_helper::gets (kv, "text", "text");
 
                 eng::ui::button btn ({x, y, w, h}, text);
+                btn.set_enabled (!!act);
 
                 std::string action = kv_helper::gets (kv, "action", "quit");
                 btn.set_description (action);

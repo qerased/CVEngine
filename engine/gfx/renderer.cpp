@@ -160,7 +160,7 @@ const quad * renderer::draw_quads (cv::Mat &frame, const camera &cam, const std:
         const float q_size_x = world_size_x (*q);
         const float q_size_y = world_size_y (*q);
         const float S = q_size_x * q_size_y;
-        bool should_tessellate = S >= 4 * 4;
+        bool should_tessellate = S >= 2 * 4 * 4;
 
         if (!should_tessellate) {
             push_item (q);

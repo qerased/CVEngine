@@ -22,6 +22,7 @@ void game_t::init (window_t & window)
 
 void game_t::load_scene()
 {
+    score_ = 0;
     scene_.clear ();
     director_->clear ();
 
@@ -100,6 +101,7 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
     /// TODO: update shooting critera here
     hud_.draw_game_hud (frame, input, input.lmb_down ());
     hud_.draw_debug_hud (frame, fps, input);
+    hud_.draw_score (frame, score_);
 
 
     eng::debug::debug_draw::draw_axes_gizmo (frame, screen_, camera_);
@@ -145,6 +147,8 @@ void game_t::update (float dt, input_system & input)
         if (!enemy) continue;
         score_ += enemy->take_pending_score ();
     }
+
+    score_ += score_ > 0 ? -1 : 0;
 
     eng::scene::update_context context {dt, &input, &camera_, texture_manager_.get ()};
     scene_.update (context);

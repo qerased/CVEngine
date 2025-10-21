@@ -91,11 +91,14 @@ struct enemy_entity : eng::scene::entity
         if (hp_ > 0) hp_--;
         state_ = (hp_ <= 0) ? enemy_state::hit : enemy_state::exposed;
         timer_ = 0.f;
-        pending_score = cfg_.score_on_kill;
+        pending_score += cfg_.score_on_kill;
+        was_shooted_ = true;
     }
 
     int take_pending_score ()
     {
+        if (!was_shooted_) return 0;
+
         int t = pending_score;
         pending_score = 0;
         return t;
@@ -110,7 +113,6 @@ struct enemy_entity : eng::scene::entity
 private:
     void apply_popup_offset ()
     {
-        /// TODO: make this a param & add some interpolation here
         const float lift = 1.2f;
         eng::core::math::vec3 pos = transform_.position;
         pos.y += popup_alpha_ * lift;
@@ -125,6 +127,7 @@ private:
     float popup_alpha_{0.f};
     bool hovered_{false};
     int pending_score{100};
+    bool was_shooted_ {false};
 
     eng::scene::billboard bb_;
     eng::gfx::material mat_;

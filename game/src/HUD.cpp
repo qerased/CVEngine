@@ -65,3 +65,32 @@ void HUD::draw_key (cv::Mat &frame, cv::Point pos, const char * label, bool is_d
     cv::Point tp (r.x + (r.width - size.width) / 2, r.y + (r.height - size.height) / 2 + 5);
     cv::putText (frame, label, tp, cv::FONT_HERSHEY_SIMPLEX, 0.5, {230, 230, 230}, 1, cv::LINE_AA);
 }
+
+void HUD::draw_score (cv::Mat &frame, int score)
+{
+    const int pad = 14;
+    const double scale = 0.8;
+    const int thickness = 2;
+
+    auto format_score = [](int score, int width)
+    {
+        char buf[32];
+        std::snprintf (buf, sizeof (buf), "%0*d", width, std::max (0, score));
+        return std::string (buf);
+    };
+
+    std::string text = "SCORE: " + format_score (score, 5);
+
+    int baseline = 0;
+    cv::Size sz = cv::getTextSize (text, cv::FONT_HERSHEY_SIMPLEX,
+        scale, thickness, &baseline);
+
+    cv::Point origin (frame.cols - pad - sz.width, pad + sz.height);
+
+    cv::Rect bg (origin.x - 8, origin.y - sz.height - 6, sz.width + 16, sz.height + 14);
+    cv::rectangle (frame, bg, cv::Scalar (120, 120, 120), cv::FILLED, cv::LINE_AA);
+    cv::rectangle (frame, bg, cv::Scalar (160, 160, 160), 1, cv::LINE_AA);
+
+    cv::putText (frame, text, origin, cv::FONT_HERSHEY_SIMPLEX, scale,
+        cv::Scalar (30, 30, 30), thickness, cv::LINE_AA);
+}

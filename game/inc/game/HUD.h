@@ -20,6 +20,7 @@ public:
 
     void draw_debug_hud (cv::Mat &frame, float fps, input_system & input);
     void draw_game_hud (cv::Mat & frame, input_system & input, bool shooting = false);
+    void draw_score (cv::Mat & frame, int score);
 };
 
 #endif // HUD_H

@@ -82,7 +82,7 @@ public:
         pitch_ = pitch_rad;
 
         /// limit pitch
-        const float lim = radians (89.f);
+        const float lim = core::math::radians (89.f);
         if (pitch_ > lim)
             pitch_ = lim;
         if (pitch_ < -lim)

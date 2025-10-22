@@ -15,8 +15,7 @@ SET (ENGINE_HEADERS
     core/math/math_commons.h
     core/math/vec2.h
     core/math/vec3.h
-    core/math/vec4.h
-    core/math/mat4.h
+        core/math/mat4.h
     core/platform/inc/platform/window.h
     core/platform/inc/platform/input.h
     utils/timer.h

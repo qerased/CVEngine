@@ -29,6 +29,7 @@ struct button
     void set_description (std::string v) { description_ = std::move (v); }
     const std::string & description () const { return description_; }
 
+    float scale_; /// TODO: better to use getter/setter here
 private:
     cv::Rect rect_;
     std::string text_;

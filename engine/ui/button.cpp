@@ -29,16 +29,15 @@ void button::draw (cv::Mat &frame) const
     cv::rectangle (frame, rect_, brd, 1, cv::LINE_AA);
 
     int baseline = 0;
-    double scale = 0.7;
     int thickness = 2;
 
-    cv::Size tsz = cv::getTextSize (text_, cv::FONT_HERSHEY_SIMPLEX, scale, thickness, &baseline);
+    cv::Size tsz = cv::getTextSize (text_, cv::FONT_HERSHEY_SIMPLEX, scale_, thickness, &baseline);
 
     cv::Point origin (rect_.x + (rect_.width - tsz.width)/2,
                     rect_.y + (rect_.height + tsz.height)/2 - 4);
 
     cv::putText(frame, text_, origin,
-        cv::FONT_HERSHEY_SIMPLEX, scale, fg, thickness, cv::LINE_AA);
+        cv::FONT_HERSHEY_SIMPLEX, scale_, fg, thickness, cv::LINE_AA);
 }
 
 

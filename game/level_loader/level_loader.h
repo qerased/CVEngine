@@ -133,11 +133,13 @@ struct level_loader
                 int h = kv_helper::geti (kv, "h", 1);
 
                 int act = kv_helper::geti (kv, "act", 1);
+                float scale = kv_helper::getf (kv, "scale", 1.f);
 
                 std::string text = kv_helper::gets (kv, "text", "text");
 
                 eng::ui::button btn ({x, y, w, h}, text);
                 btn.set_enabled (!!act);
+                btn.scale_ = scale;
 
                 std::string action = kv_helper::gets (kv, "action", "quit");
                 btn.set_description (action);

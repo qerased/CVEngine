@@ -15,7 +15,7 @@ struct simple_quad : public eng::scene::entity
         quad_.model = transform_.model_matrix ();
     };
 
-    void update (update_context & context) override {};
+    void update (update_context &) override {};
 
     void gather(std::vector<const gfx::quad *> &quads) override
     {

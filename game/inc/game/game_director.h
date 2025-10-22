@@ -105,7 +105,7 @@ private:
         cam_.set_pose (p, yaw, pitch);
     }
 
-    void encounter_step (float dt)
+    void encounter_step (float)
     {
         for (auto & e : encounters_)
            e->update ();

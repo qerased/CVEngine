@@ -1,14 +1,14 @@
 cmake_minimum_required(VERSION 4.0)
-project(VirtualOn LANGUAGES CXX)
+project(TimeCrisis LANGUAGES CXX)
 set (CMAKE_CXX_STANDARD 20)
 
 set (GAME_SOURCES main.cpp
     src/game.cpp
     src/HUD.cpp)
 
-add_executable (VirtualOn ${GAME_SOURCES})
+add_executable (TimeCrisis ${GAME_SOURCES})
 
-target_include_directories (VirtualOn PRIVATE
+target_include_directories (TimeCrisis PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/inc
     ${CMAKE_SOURCE_DIR}/engine/core/math
@@ -20,8 +20,8 @@ target_include_directories (VirtualOn PRIVATE
 )
 
 find_package (OpenCV REQUIRED)
-target_link_libraries (VirtualOn PRIVATE CVEngine ${OpenCV_LIBS})
+target_link_libraries (TimeCrisis PRIVATE CVEngine ${OpenCV_LIBS})
 
-target_compile_definitions (VirtualOn PRIVATE RES_DIR="${CMAKE_SOURCE_DIR}/resources/")
+target_compile_definitions (TimeCrisis PRIVATE RES_DIR="${CMAKE_SOURCE_DIR}/resources/")
 
 source_group (TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${GAME_SOURCES})

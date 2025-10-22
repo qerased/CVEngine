@@ -13,6 +13,7 @@ struct enemy_config
     float exposed_time = 2.f;
     int hp = 3;
     int score_on_kill = 100;
+    eng::core::math::vec3 pop_direction {};
 };
 
 struct enemy_entity : eng::scene::entity
@@ -113,9 +114,8 @@ struct enemy_entity : eng::scene::entity
 private:
     void apply_popup_offset ()
     {
-        const float lift = 1.2f;
         eng::core::math::vec3 pos = transform_.position;
-        pos.y += popup_alpha_ * lift;
+        pos = pos + (cfg_.pop_direction * popup_alpha_);
         bb_.transform_.position = pos;;
     }
 

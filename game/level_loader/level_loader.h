@@ -42,6 +42,8 @@ struct level_loader
             int at{-1};
             eng::core::math::vec3 pos{0, 0, 0};
             float w{1.f}, h{1.f};
+            enemy_config cfg;
+            eng::gfx::material mat;
         };
         std::vector<pending_enemy> enemies;
 
@@ -85,6 +87,21 @@ struct level_loader
                 e.w = kv_helper::getf (kv, "w", 1);
                 e.h = kv_helper::getf (kv, "h", 1);
                 e.at = kv_helper::getf (kv, "at", 1);
+
+                e.cfg.popup_time = kv_helper::getf (kv, "popup_time", 0.35f);
+                e.cfg.exposed_time = kv_helper::getf (kv, "exposed_time", 2.f);
+                e.cfg.hp = kv_helper::geti (kv, "hp", 3);
+                e.cfg.score_on_kill = kv_helper::geti (kv, "score_on_kill", 100);
+
+                e.cfg.pop_direction = eng::core::math::vec3
+                {
+                  kv_helper::getf (kv, "popx", 0),
+                    kv_helper::getf (kv, "popy", 1.2),
+                    kv_helper::getf (kv, "popz", 0),
+                };
+
+                std::string tex = kv_helper::gets (kv, "tex", "base_enemy.png");
+                e.mat = eng::gfx::material::single (texture_manager->load (std::string (RES_DIR) + tex));
 
                 enemies.push_back (e);
             }
@@ -145,16 +162,14 @@ struct level_loader
                 btn.set_description (action);
 
                 data.buttons_.push_back (btn);
-            } else if (cmd == "mode")
+            }
+            else if (cmd == "mode")
             {
                 KV kv = kv_helper::parse_kv (ss);
                 bool is_menu = kv_helper::geti (kv, "is_menu", 0);
                 data.is_menu_ = !!is_menu;
             }
         }
-
-        std::shared_ptr<eng::gfx::texture> def_tex = texture_manager->load (std::string (RES_DIR) + "base_enemy.png");
-        eng::gfx::material def_mat = eng::gfx::material::single (def_tex);
 
         data.encounters_.resize (std::max (1, data.path_.count ()));
         for (auto & e : data.encounters_)
@@ -172,7 +187,7 @@ struct level_loader
                 eng::core::math::vec3 {e.w, e.h, 1.}
             };
 
-            auto enemy = eng::scene::entity::make<enemy_entity> ("enemy", def_mat, tr);
+            auto enemy = eng::scene::entity::make<enemy_entity> ("enemy", e.mat, tr, e.cfg);
             data.encounters_[wp_i]->add_enemy (enemy.get ());
             data.geometry_.push_back (std::move (enemy)); /// TODO: i dont like it
         }

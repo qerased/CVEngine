@@ -132,9 +132,23 @@ btn x=425 y=200 w=420 h=60 text=LVL1 action=load:levels/1.level
 2. Implement `update()` and `gather()` methods
 3. Add to level loader if needed
 
-## Known Issues
+## Known General Issues
 
 - **Performance**: OpenCV rendering is very slow
 - **No lighting**: Only texture-based rendering
 - **Limited animation**: Basic transform animations only
 - **No physics**: Collision detection is basic
+- **Limited rendering**: bigger quads are heavy to render.
+Tried to make dynamic tiling, but it works as bad, as basic rendering.
+*Also* quads, that are nearly parallel to camera are rendering poorly. *And last* one 
+is that quad is only rendered if all of its vertices project directly to camera view.
+
+## Some smaller issues
+
+- **No save system** on an engine side. There is a level loader in game,
+but it would be better to have it on engine side with capabilities of
+storing & loading any type user want to.
+- **Shaking**: when camera on shoot it changes its pos a lot & not resetting it
+until next waypoint.
+- **Alpha**: rendering images with alpha has a lot of visual bugs due to image tranformations
+- **Texture**: we can delete textures at runtime which can cause errors

@@ -22,6 +22,8 @@ CVEngine includes a **Time Crisis-style** rail shooter game:
 - Camera shake effects
 - Enemies with popup mechanics
 
+![hippo](https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExZW1kYXV5bmE0MGRmYnB5eG52bHI3YWpmZHhuOTVrZzFtMG9vd3p5OSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/6NV06PpSEeS4kYWq4o/giphy.gif)
+
 ## Architecture
 
 ```

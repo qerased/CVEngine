@@ -4,7 +4,7 @@
 
 enum class enemy_state
 {
-    hidden, popup, exposed, hit, down
+    hidden, popup, exposed, popdown, hit, down
 };
 
 struct enemy_config
@@ -55,14 +55,23 @@ struct enemy_entity : eng::scene::entity
                     timer_ = 0.f;
                 }
                 break;
+            case enemy_state::popdown:
+                timer_ += context.dt;
+                popup_alpha_ = 1.f - std::clamp (timer_ / cfg_.popup_time, 0.f, 1.f);
+                apply_popup_offset ();
+                if (timer_ > cfg_.popup_time)
+                {
+                    state_ = enemy_state::hidden;
+                    timer_ = 0.f;
+                }
+                break;
             case enemy_state::exposed:
                 timer_ += context.dt;
                 if (timer_ > cfg_.exposed_time)
                 {
-                    state_ = enemy_state::hidden;
-                    timer_ = 0.f;
+                    state_ = enemy_state::popdown;
                     popup_alpha_ = 0.f;
-                    apply_popup_offset ();
+                    timer_ = 0.f;
                 }
                 break;
             case enemy_state::hit:

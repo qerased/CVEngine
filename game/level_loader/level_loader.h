@@ -89,8 +89,9 @@ struct level_loader
                 e.h = kv_helper::getf (kv, "h", 1);
                 e.at = kv_helper::getf (kv, "at", 1);
 
-                e.cfg.popup_time = kv_helper::getf (kv, "popup_time", 0.35f);
+                e.cfg.popup_time   = kv_helper::getf (kv, "popup_time", 0.35f);
                 e.cfg.exposed_time = kv_helper::getf (kv, "exposed_time", 2.f);
+                e.cfg.hide_time    = kv_helper::getf (kv, "hide_time", 0.23f);
                 e.cfg.hp = kv_helper::geti (kv, "hp", 3);
                 e.cfg.score_on_kill = kv_helper::geti (kv, "score_on_kill", 100);
 

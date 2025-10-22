@@ -10,6 +10,7 @@ enum class enemy_state
 struct enemy_config
 {
     float popup_time = 0.35f;
+    float hide_time = 0.35f;
     float exposed_time = 2.f;
     int hp = 3;
     int score_on_kill = 100;
@@ -39,7 +40,7 @@ struct enemy_entity : eng::scene::entity
         {
             case enemy_state::hidden:
                 timer_ += context.dt;
-                if (timer_ >= cfg_.exposed_time / 1.5f)
+                if (timer_ >= cfg_.hide_time)
                 {
                     timer_ = 0.f;
                     state_ = enemy_state::popup;

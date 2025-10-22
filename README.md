@@ -53,7 +53,7 @@ resources/        # Assets
 ### Building
 ```bash
 git clone https://github.com/qerased/CVEngine.git
-cd VirtualOn
+cd CVEngine
 mkdir build && cd build
 cmake ..
 make

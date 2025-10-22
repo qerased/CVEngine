@@ -47,6 +47,7 @@ struct level_loader
         };
         std::vector<pending_enemy> enemies;
 
+        int skip_waves = 0;
         std::string line;
         while (std::getline (f, line))
         {
@@ -163,11 +164,13 @@ struct level_loader
 
                 data.buttons_.push_back (btn);
             }
-            else if (cmd == "mode")
+            else if (cmd == "params")
             {
                 KV kv = kv_helper::parse_kv (ss);
-                bool is_menu = kv_helper::geti (kv, "is_menu", 0);
+                bool is_menu = kv_helper::geti (kv, "mode_menu", 0);
                 data.is_menu_ = !!is_menu;
+
+                skip_waves = kv_helper::geti (kv, "skip_waves", 0);
             }
         }
 
@@ -180,6 +183,9 @@ struct level_loader
             int wp_i = e.at;
             if (wp_i < 0 || wp_i >= data.path_.count ())
                 wp_i = data.path_.count () - 1;
+
+            if (wp_i <= skip_waves)
+                continue;
 
             eng::scene::transform tr = {
                 e.pos,

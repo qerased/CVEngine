@@ -1,5 +1,5 @@
 # MAIN MENU
-mode is_menu=1
+params mode_menu=1
 
 # TITLE
 btn x=250 y=100 w=800 h=80 text=Time_Crisis act=0 scale=2.

@@ -28,6 +28,8 @@ namespace eng::core::platform
         cv::Size size () const;
 
         bool closed () const;
+
+        void set_fullscreen ();
     };
 }
 

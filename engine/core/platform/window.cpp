@@ -50,4 +50,9 @@ bool window::closed () const
     return cv::getWindowProperty (title_, cv::WND_PROP_VISIBLE) < 1;
 }
 
+void window::set_fullscreen ()
+{
+    cv::setWindowProperty (title_, cv::WND_PROP_FULLSCREEN, cv::WINDOW_FULLSCREEN);
+}
+
 }

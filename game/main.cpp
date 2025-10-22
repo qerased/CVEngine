@@ -13,6 +13,7 @@ int main ()
     std::srand (std::time ({}));
 
     eng::core::platform::window window ("test window", 1280, 720);
+    window.set_fullscreen ();
 
     eng::core::platform::input_system input_system;
     window.set_mouse_callback ([&] (int event, int x, int y, int flags)

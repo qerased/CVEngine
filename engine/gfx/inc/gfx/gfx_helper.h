@@ -73,7 +73,7 @@ inline void blit_with_alpha_rot(cv::Mat& frame,
     rot.at<double>(0,2) += bbox.width/2.0 - center.x;
     rot.at<double>(1,2) += bbox.height/2.0 - center.y;
 
-    cv::Mat rotated;
+    cv::Mat rotated (bbox.size (), CV_8UC4, cv::Scalar (0, 0, 0));
     cv::warpAffine(src, rotated, rot, bbox.size(),
                    cv::INTER_LINEAR, cv::BORDER_TRANSPARENT);
 

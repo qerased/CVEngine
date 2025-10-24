@@ -55,7 +55,7 @@ void renderer::prepare_source(const quad &q, cv::Mat &out_bgr, cv::Mat &out_mask
         std::vector <cv::Mat> channel;
         cv::split (src_texture->mat (), channel);
         cv::merge (std::vector<cv::Mat> {channel[0], channel[1], channel[2]}, out_bgr);
-        out_mask = channel[3].clone ();
+        cv::threshold (channel[3], out_mask, 0, 255, cv::THRESH_BINARY);
     }
     else
     {
@@ -239,10 +239,12 @@ const quad * renderer::draw_quads (cv::Mat &frame, const camera &cam, const std:
             }
         }
 
-        cv::Mat warped, warped_mask;
-        cv::warpPerspective (it.src_bgr, warped, ptr, frame.size (), cv::INTER_LINEAR, cv::BORDER_CONSTANT);
-        cv::warpPerspective (it.src_mask, warped_mask, ptr, frame.size (), cv::INTER_NEAREST);
+        cv::Mat warped (it.src_bgr.size (), CV_8UC3, cv::Scalar (0, 0, 0)),
+                warped_mask (it.src_mask.size (), CV_8U, cv::Scalar (0, 0, 0));
+        cv::warpPerspective (it.src_bgr, warped, ptr, frame.size (), cv::INTER_NEAREST, cv::BORDER_REPLICATE);
+        cv::warpPerspective (it.src_mask, warped_mask, ptr, frame.size (), cv::INTER_NEAREST, cv::BORDER_CONSTANT, cv::Scalar (0, 0, 0));
 
+        cv::threshold(warped_mask, warped_mask, 0, 255, cv::THRESH_BINARY);
         warped.copyTo (frame, warped_mask);
     }
 

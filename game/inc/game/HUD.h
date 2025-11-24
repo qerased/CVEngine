@@ -19,7 +19,7 @@ public:
     void init_hud (const std::shared_ptr<eng::gfx::texture_manager> & texture_manager);
 
     void draw_debug_hud (cv::Mat &frame, float fps, input_system & input);
-    void draw_game_hud (cv::Mat & frame, input_system & input, bool shooting = false);
+    void draw_game_hud (cv::Mat & frame, input_system & input, bool shooting = false, const int current_enemy_hp = 0);
     void draw_score (cv::Mat & frame, int score);
     void draw_results (cv::Mat & frame, std::string level_name, int score);
 };

@@ -47,6 +47,8 @@ struct entity
         return std::make_unique<T> (std::forward<Args>(args)...);
     }
 
+    virtual int get_hp () { return 0; }
+
 private:
     bool active_ = true;
     bool mouse_hovering_ = false;

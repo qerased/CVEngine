@@ -11,27 +11,27 @@ wp  x=-4   y=2.4  z=-3  yaw=0.57    pitch=0.3  speed=3  hold=1.0
 
 # --- Enemies ---
 # 1
-enemy  x=7. y=-0.5.  z=0.  at=1  w=1.5  h=2 popz=1. popx=-1
-enemy  x=10. y=-0.5.  z=0.  at=1  w=1.5  h=2 popz=-1. popx=-4
+enemy  x=5. y=-0.5.  z=0.  at=1  w=1.5  h=2 popz=1. popx=-1 hp=30
+enemy  x=10. y=-0.5.  z=0.  at=1  w=1.5  h=2 popz=-1. popx=-4 hp=30
 
 # 2
-enemy  x=2.5. y=-0.5.  z=-3.5  at=2  w=1.5  h=2
-enemy  x=3.5. y=-0.5.  z=-3.   at=2  w=1.5  h=2
+enemy  x=2.5. y=-0.5.  z=-3.5  at=2  w=1.5  h=2 hp=30
+enemy  x=3.5. y=-0.5.  z=-3.   at=2  w=1.5  h=2 hp=30
 
 # 3
-enemy  x=5.5. y=-0.5.  z=-4.5  at=3  w=1.5  h=2 popx=-3
-enemy  x=0.5. y=-0.5.  z=-5.   at=3  w=1.5  h=2 popx=3
+enemy  x=5.5. y=-0.5.  z=-4.5  at=3  w=1.5  h=2 popx=-3 hp=30
+enemy  x=0.5. y=-0.5.  z=-5.   at=3  w=1.5  h=2 popx=3 hp=30
 
 # 4
-enemy  x=5.5. y=-0.5.  z=-4.5  at=4  w=1.5  h=2 popx=-3
-enemy  x=7.   y=-0.5.  z=0.    at=4  w=1.5  h=2 popx=-6
+enemy  x=5.5. y=-0.5.  z=-4.5  at=4  w=1.5  h=2 popx=-3 hp=30
+enemy  x=7.   y=-0.5.  z=0.    at=4  w=1.5  h=2 popx=-6 hp=30
 
 # 5
-enemy  x=-4 y=-0.5  z=4.5  at=5  w=1.5  h=2 popx=3
+enemy  x=-4 y=-0.5  z=4.5  at=5  w=1.5  h=2 popx=3 hp=30
 
 # 6
-enemy  x=-4 y=0.5  z=4.5  at=6  w=1.5  h=2 popy=2
-enemy  x=-10 y=0.5  z=4.5  at=6  w=1.5  h=2 popx=3
+enemy  x=-4 y=0.5  z=4.5  at=6  w=1.5  h=2 popy=2 hp=30
+enemy  x=-10 y=0.5  z=4.5  at=6  w=1.5  h=2 popx=3 hp=30
 
 # 8
 enemy  x=5 y=15  z=4  at=7  w=2  h=2 popy=-9 exposed_time=100 popup_time=1 hp=100 tex=Helicopter.png

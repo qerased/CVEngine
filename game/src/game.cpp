@@ -105,6 +105,8 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
     std::vector<std::pair <const quad *, eng::scene::entity *>> pairs;
     scene_.gather_with_owners (pairs);
 
+    int current_enemy_hp = 0;
+
     for (const auto & p : pairs)
     {
         bool hovered = p.second->is_hovered ();
@@ -114,7 +116,10 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
             if (p.first == hit_quad)
             {
                 if (input.lmb_down ())
+                {
                     p.second->on_click ();
+                    current_enemy_hp = p.second->get_hp ();
+                }
             }
             else
             {
@@ -128,7 +133,10 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
         {
             p.second->on_hover_begin ();
             if (input.lmb_down ())
+            {
                 p.second->on_click ();
+                current_enemy_hp = p.second->get_hp ();
+            }
         }
     }
 
@@ -136,7 +144,7 @@ void game_t::render (cv::Mat & frame, float fps, input_system & input)
     if (is_shooting)
         camera_.shake_.trigger (0.05f, 0.2f, 69);
 
-    hud_.draw_game_hud (frame, input, is_shooting);
+    hud_.draw_game_hud (frame, input, is_shooting, current_enemy_hp);
     hud_.draw_debug_hud (frame, fps, input);
     hud_.draw_score (frame, score_);
 

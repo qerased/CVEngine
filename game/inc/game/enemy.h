@@ -121,6 +121,11 @@ struct enemy_entity : eng::scene::entity
         timer_ = 0.f;
     }
 
+    int get_hp () override
+    {
+        return hp_;
+    }
+
 private:
     void apply_popup_offset ()
     {

@@ -13,7 +13,7 @@ void HUD::init_hud (const std::shared_ptr<eng::gfx::texture_manager> & texture_m
     muzzle_flash_ = texture_manager_->load (std::string (RES_DIR) + "MuzzleFlash.png");
 }
 
-void HUD::draw_game_hud (cv::Mat & frame, input_system & input, bool shooting)
+void HUD::draw_game_hud (cv::Mat & frame, input_system & input, bool shooting, const int current_enemy_hp)
 {
     const float crosshair_size = 50.f;
     const float mf_size_mult = 1.7f;
@@ -29,6 +29,22 @@ void HUD::draw_game_hud (cv::Mat & frame, input_system & input, bool shooting)
         eng::gfx::blit_with_alpha_rot (frame, muzzle_flash_->mat(),
             cv::Rect (input.mouse_pos ().x - mf_size / 2, input.mouse_pos ().y - mf_size / 2,
                 mf_size, mf_size), rand () % 360);
+    }
+
+    if (current_enemy_hp > 0)
+    {
+        char buf[64];
+        std::snprintf (buf, sizeof (buf), "ENEMY HP: %d", current_enemy_hp);
+
+        int baseline = 0;
+        cv::Size textSize = cv::getTextSize (buf, cv::FONT_HERSHEY_SIMPLEX, 0.7, 2, &baseline);
+
+        int x = (frame.cols - textSize.width) / 2;
+        int y = textSize.height + 10;
+
+        cv::putText (frame, buf, cv::Point(x, y),
+                    cv::FONT_HERSHEY_SIMPLEX, 0.7,
+                    cv::Scalar (255, 255, 255), 2, cv::LINE_AA);
     }
 }
 
